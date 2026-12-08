@@ -331,7 +331,7 @@
         .map((l) => {
           const badge =
             l.tier === "uam_curated"
-              ? '<span class="badge badge-uam">UAM</span>'
+              ? '<span class="badge badge-uam">AMU</span>'
               : '<span class="badge badge-phoible">PHOIBLE</span>';
           const meta = [l.glottocode, l.family, l.macroarea].filter(Boolean).join(" · ");
           return `<div class="dropdown-item" data-id="${l.id}">
@@ -431,7 +431,7 @@
     $("#prov-name").textContent = L.name;
     const badge = $("#prov-badge");
     badge.className = "badge " + (isUam ? "badge-uam" : "badge-phoible");
-    badge.textContent = isUam ? "UAM Curated Reference" : "PHOIBLE 2.0 Auto-Mapped";
+    badge.textContent = isUam ? "AMU Curated Reference" : "PHOIBLE 2.0 Auto-Mapped";
 
     const links = [];
     if (L.glottocode) {
@@ -794,7 +794,7 @@
       .map((l) => {
         const badge =
           l.tier === "uam_curated"
-            ? '<span class="badge badge-uam">UAM Curated</span>'
+            ? '<span class="badge badge-uam">AMU Curated</span>'
             : `<span class="badge badge-phoible">${escapeHtml(l.sourceDb)}</span>`;
         return `<tr>
           <td><strong>${escapeHtml(l.name)}</strong></td>

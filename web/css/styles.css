@@ -723,6 +723,241 @@ code {
   background: var(--amber-bg);
 }
 
+/* ==================== HICK'S LAW CALCULATOR HEADER & PROGRESSIVE DISCLOSURE ==================== */
+.calc-top-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.calc-page-h1 {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  color: var(--burgundy-dark);
+  margin: 0 0 2px 0;
+  line-height: 1.15;
+}
+
+.calc-page-sub {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.calc-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-tour {
+  background: var(--burgundy-soft);
+  color: var(--burgundy-dark);
+  border: 1px solid rgba(102, 11, 59, 0.28);
+  padding: 6px 14px;
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.btn-tour:hover {
+  background: var(--burgundy);
+  color: #fff;
+  border-color: var(--burgundy);
+}
+
+.calc-guide-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--burgundy);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.calc-toolbar-hick {
+  display: grid;
+  grid-template-columns: 1.6fr 1.15fr auto;
+  gap: 14px;
+  align-items: end;
+}
+
+@media (max-width: 980px) {
+  .calc-toolbar-hick { grid-template-columns: 1fr; }
+}
+
+.lang-combo-row {
+  display: grid;
+  grid-template-columns: 1.45fr 0.75fr;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .lang-combo-row { grid-template-columns: 1fr; }
+}
+
+.lang-filter-compact {
+  background: var(--surface-warm);
+}
+
+.advanced-toggle-btn {
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  background: var(--surface-warm);
+  border: 1px solid var(--border-strong);
+  color: var(--burgundy-dark);
+  white-space: nowrap;
+}
+
+.advanced-toggle-btn[aria-expanded="true"] {
+  background: var(--burgundy-soft);
+  border-color: var(--burgundy);
+}
+
+.adv-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--burgundy);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.advanced-options-panel {
+  margin-top: 12px;
+  padding: 11px 14px;
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  align-items: center;
+  font-size: 0.84rem;
+}
+
+/* ==================== INTERACTIVE SPOTLIGHT GUIDED TOUR ==================== */
+.tour-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 990;
+  display: none;
+  background: transparent;
+}
+
+.tour-backdrop.open { display: block; }
+
+.tour-spotlight-ring {
+  position: fixed;
+  z-index: 995;
+  display: none;
+  border-radius: 12px;
+  border: 2.5px solid #e3bab3;
+  box-shadow: 0 0 0 9999px rgba(24, 6, 15, 0.56), 0 0 0 5px rgba(102, 11, 59, 0.42);
+  pointer-events: none;
+  transition: top 0.22s ease, left 0.22s ease, width 0.22s ease, height 0.22s ease;
+}
+
+.tour-spotlight-ring.open { display: block; }
+
+.tour-popover {
+  position: fixed;
+  z-index: 1000;
+  display: none;
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-top: 4px solid var(--burgundy);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 18px 46px rgba(24, 6, 15, 0.34);
+  transition: top 0.22s ease, left 0.22s ease;
+}
+
+.tour-popover.open { display: block; }
+
+.tour-pop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.tour-step-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--burgundy-soft);
+  color: var(--burgundy);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.tour-close-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.tour-close-btn:hover { background: var(--surface-warm); color: var(--burgundy-dark); }
+
+.tour-pop-title {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: var(--burgundy-dark);
+  margin: 0 0 6px 0;
+}
+
+.tour-pop-body {
+  font-size: 0.86rem;
+  color: var(--text);
+  margin: 0 0 14px 0;
+  line-height: 1.55;
+}
+
+.tour-pop-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.tour-dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.tour-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.tour-dot.done { background: var(--sage); }
+.tour-dot.active { width: 18px; border-radius: 999px; background: var(--burgundy); }
+
+.tour-pop-btns {
+  display: flex;
+  gap: 6px;
+}
+
 .guide-step-num {
   display: inline-flex;
   align-items: center;

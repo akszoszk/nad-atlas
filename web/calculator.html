@@ -6,7 +6,7 @@
   <meta name="description" content="NAD Atlas Calculator — Net Auditory Distance consonant cluster calculator for 2,186 languages (Basic without vowels & Extended with vowels, optional (mor)phonotactic tagging, preferability index & detailed component indices)." />
   <title>NAD Calculator — NAD Atlas</title>
   <link rel="icon" type="image/png" href="img/nad-logo.png" />
-  <link rel="stylesheet" href="css/styles.css?v=3.7" />
+  <link rel="stylesheet" href="css/styles.css?v=3.8" />
 </head>
 <body>
   <header class="site-header">
@@ -30,72 +30,86 @@
   </header>
 
   <main class="page-shell wide">
-    <!-- User-Friendly, Self-Explanatory Quick Guide -->
-    <details class="calc-guide">
-      <summary>How to use this calculator — what you can do here</summary>
-      <div class="calc-guide-grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));">
+    <!-- Calm Top Strip (Hick's Law: clear 3-step cue + 1-click Guided Tour & optional Quick Guide) -->
+    <div class="calc-top-strip">
+      <div>
+        <h1 class="calc-page-h1">NAD Calculator</h1>
+        <p class="calc-page-sub">3 simple steps: choose a language, enter clusters (or IPA words), and calculate NAD.</p>
+      </div>
+      <div class="calc-top-actions">
+        <button type="button" id="btn-start-tour" class="btn btn-tour">▶ Start Guided Tour</button>
+        <button type="button" id="btn-toggle-guide" class="btn btn-sm" aria-expanded="false" aria-controls="calc-guide-panel">Quick Guide ▾</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Quick Guide (Hidden by Default for Low Cognitive Load) -->
+    <div id="calc-guide-panel" class="calc-guide-panel" style="display:none;">
+      <div class="calc-guide-grid" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));">
         <div class="calc-guide-box">
           <h3><span class="guide-step-num">1</span>Choose Language &amp; Version</h3>
-          <p style="margin:0;">Pick any language from the list (or type to filter). Switch between <strong>Basic NAD</strong> (default, without vowels — uses <code>V</code>) and <strong>Extended NAD</strong> (includes individual vowels &amp; finer POA/MOA).</p>
+          <p style="margin:0;">Pick any of 2,186 languages (or filter by name/region). Start in <strong>Basic NAD</strong> (default, generic <code>V</code>) or switch to <strong>Extended NAD</strong> (with vowels).</p>
         </div>
         <div class="calc-guide-box">
           <h3><span class="guide-step-num">2</span>Enter Clusters or IPA Words</h3>
-          <p style="margin:0;">Type or paste <strong>one cluster per line</strong> (<code>klV</code>, <code>Vst</code>, <code>VndV</code>), click IPA buttons, or switch to <strong>Extract from IPA Words</strong> to paste whole IPA words and extract all clusters automatically.</p>
+          <p style="margin:0;">Type clusters (<code>klV</code>, <code>Vst</code>, <code>VndV</code>), click IPA sounds, or switch to <strong>Extract from IPA Words</strong> to paste whole IPA words automatically.</p>
         </div>
         <div class="calc-guide-box">
           <h3><span class="guide-step-num">3</span>Analyze &amp; Customize</h3>
-          <p style="margin:0;">Click <strong>Calculate NAD</strong> to see distances and whether each cluster is preferred. Optionally tag clusters as <em>Phonotactic</em>, <em>Morphonotactic</em>, or <em>Both</em>, edit MOA/POA values live, or view <em>Preferability Rank</em>.</p>
+          <p style="margin:0;">Press <strong>Calculate NAD</strong>. Open <strong>Research Options</strong> anytime for <em>(Mor)phonotactic tagging</em>, <em>Preferability Rank</em>, and <em>MOA/POA/S/O breakdowns</em>.</p>
         </div>
         <div class="calc-guide-box">
           <h3><span class="guide-step-num">4</span>Export Your Results</h3>
-          <p style="margin:0;">Download the full results table (including ranks, MOA/POA/S/O breakdowns, and morphonotactic tags) as an Excel-ready <strong>CSV</strong> or <strong>JSON</strong> file, or save your customized language matrix.</p>
+          <p style="margin:0;">Download the full results table (including frequencies, ranks, and tags) as Excel-ready <strong>CSV</strong> or <strong>JSON</strong>, or export your custom MOA/POA matrix.</p>
         </div>
       </div>
-    </details>
+    </div>
 
-    <!-- Clean Control Bar with Basic (Default, No Vowels) / Extended (With Vowels) Toggle -->
+    <!-- Primary Control Bar (Hick's Law: only 3 primary choices visible at first glance) -->
     <section class="calc-toolbar">
-      <div class="calc-toolbar-grid" style="grid-template-columns:1.35fr 0.9fr 1.25fr auto;">
-        <div>
-          <label class="field-label" for="lang-select">Language (2,186 available)</label>
-          <select id="lang-select" aria-label="Select language">
-            <option value="">Loading languages…</option>
-          </select>
+      <div class="calc-toolbar-hick">
+        <div id="tour-lang-picker" class="lang-combo-group">
+          <label class="field-label" for="lang-select">1. Language (2,186 available)</label>
+          <div class="lang-combo-row">
+            <select id="lang-select" aria-label="Select language">
+              <option value="">Loading languages…</option>
+            </select>
+            <input id="lang-filter" class="input lang-filter-compact" type="text" placeholder="Filter…" aria-label="Filter language list" autocomplete="off" />
+          </div>
         </div>
 
-        <div>
-          <label class="field-label" for="lang-filter">Filter language list</label>
-          <input id="lang-filter" class="input" type="text" placeholder="Type name, family, region…" autocomplete="off" />
-        </div>
-
-        <div>
-          <label class="field-label">NAD Version (Toggle)</label>
+        <div id="tour-scale-toggle">
+          <label class="field-label">2. NAD Version</label>
           <div class="scale-toggle" role="group" aria-label="NAD version toggle">
             <button type="button" id="btn-scale-classic" class="scale-toggle-btn active" data-scale="classic" title="Classic NAD (2014): 5×5 scale without vowels (uses generic V)">Basic (no vowels, V)</button>
             <button type="button" id="btn-scale-revised" class="scale-toggle-btn" data-scale="revised" title="Revised NAD (2019+): 17×9 scale with individual vowels">Extended (with vowels)</button>
           </div>
         </div>
 
-        <div>
-          <label class="field-label">Sonority</label>
-          <label class="checkbox-label" style="padding:8px 0;">
-            <input type="checkbox" id="include-sonority" checked />
-            Include S/O (+1)
-          </label>
+        <div id="tour-advanced-wrap" class="advanced-btn-wrap">
+          <label class="field-label">3. Optional Modules</label>
+          <button type="button" id="btn-advanced-options" class="btn advanced-toggle-btn" aria-expanded="false" aria-controls="advanced-options-panel">
+            <span>Research Options</span>
+            <span id="advanced-active-badge" class="adv-badge" style="display:none;">0</span>
+            <span class="adv-caret">▾</span>
+          </button>
         </div>
       </div>
 
-      <!-- Optional Research Analysis Modules -->
-      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:18px;align-items:center;">
-        <label class="checkbox-label" style="font-size:0.84rem;">
+      <!-- Progressive Disclosure Drawer: Research Options (Collapsed by Default) -->
+      <div id="advanced-options-panel" class="advanced-options-panel" style="display:none;">
+        <label class="checkbox-label">
+          <input type="checkbox" id="include-sonority" checked />
+          Include <strong>S/O (+1)</strong> sonority contrast
+        </label>
+        <label class="checkbox-label">
           <input type="checkbox" id="opt-morphonotactics" />
           Tag <strong>(Mor)phonotactic status</strong> (Phonotactic / Morphonotactic / Both)
         </label>
-        <label class="checkbox-label" style="font-size:0.84rem;">
+        <label class="checkbox-label">
           <input type="checkbox" id="opt-detailed-indices" />
-          Show <strong>Preferability Rank &amp; detailed MOA / POA / S/O indices</strong>
+          Show <strong>Preferability Rank &amp; MOA / POA / S/O breakdown</strong>
         </label>
-        <label class="checkbox-label" style="font-size:0.84rem;">
+        <label class="checkbox-label">
           <input type="checkbox" id="opt-sort-rank" />
           Sort by <strong>Preferability Index (NAD Product ↓)</strong>
         </label>
@@ -114,7 +128,7 @@
 
     <!-- Main Workspace: Cluster Input + IPA Matrix -->
     <section class="workspace-grid">
-      <div class="card">
+      <div id="tour-input-card" class="card">
         <div class="card-header" style="margin-bottom:8px;">
           <h2 class="card-title">Input</h2>
           <div class="input-mode-tabs" role="tablist" aria-label="Input mode">
@@ -159,7 +173,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div id="tour-ipa-card" class="card">
         <div class="card-header">
           <h2 class="card-title" id="keyboard-title">IPA Matrix (MOA × POA)</h2>
           <div class="btn-row" style="margin:0;">
@@ -175,7 +189,7 @@
     </section>
 
     <!-- Results Table -->
-    <section class="card">
+    <section id="tour-results-card" class="card">
       <div class="card-header">
         <h2 class="card-title">Results &amp; Preferability Index</h2>
         <div class="btn-row" style="margin:0;">
@@ -210,8 +224,9 @@
     </div>
   </footer>
 
-  <script src="js/nad-engine.js?v=3.7"></script>
-  <script src="js/calc-page.js?v=3.7"></script>
+  <script src="js/nad-engine.js?v=3.8"></script>
+  <script src="js/calc-page.js?v=3.8"></script>
+  <script src="js/calc-tour.js?v=3.8"></script>
   <script>window.goatcounter={path:function(p){return p.startsWith('/nad-atlas')?p:'/nad-atlas'+(p.startsWith('/')?p:'/'+p);}};</script>
   <script data-goatcounter="https://akszoszk.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

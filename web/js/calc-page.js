@@ -673,11 +673,24 @@
 
     if (anyAutoTagged && !$("#opt-morphonotactics").checked) {
       $("#opt-morphonotactics").checked = true;
+      updateAdvancedBadge();
     }
 
     window.NADEngine.assignPreferabilityRanks(res);
     state.lastResults = res;
     renderResultsTable();
+  }
+
+  function updateAdvancedBadge() {
+    const badge = $("#advanced-active-badge");
+    if (!badge) return;
+    let count = 0;
+    if ($("#opt-morphonotactics") && $("#opt-morphonotactics").checked) count += 1;
+    if ($("#opt-detailed-indices") && $("#opt-detailed-indices").checked) count += 1;
+    if ($("#opt-sort-rank") && $("#opt-sort-rank").checked) count += 1;
+    if ($("#include-sonority") && !$("#include-sonority").checked) count += 1;
+    badge.textContent = String(count);
+    badge.style.display = count > 0 ? "inline-flex" : "none";
   }
 
   function download(content, name, mime) {
@@ -747,12 +760,39 @@
     });
 
     $("#include-sonority").addEventListener("change", () => {
+      updateAdvancedBadge();
       if ($("#clusters-input").value.trim()) runCalculation();
     });
 
     ["#opt-morphonotactics", "#opt-detailed-indices", "#opt-sort-rank"].forEach((sel) => {
-      $(sel).addEventListener("change", () => renderResultsTable());
+      $(sel).addEventListener("change", () => {
+        updateAdvancedBadge();
+        renderResultsTable();
+      });
     });
+
+    // Progressive disclosure: Quick Guide & Research Options drawers (Hick's Law)
+    const guideBtn = $("#btn-toggle-guide");
+    const guidePanel = $("#calc-guide-panel");
+    if (guideBtn && guidePanel) {
+      guideBtn.addEventListener("click", () => {
+        const open = guidePanel.style.display === "none";
+        guidePanel.style.display = open ? "block" : "none";
+        guideBtn.setAttribute("aria-expanded", String(open));
+        guideBtn.textContent = open ? "Quick Guide ▴" : "Quick Guide ▾";
+      });
+    }
+
+    const advBtn = $("#btn-advanced-options");
+    const advPanel = $("#advanced-options-panel");
+    if (advBtn && advPanel) {
+      advBtn.addEventListener("click", () => {
+        const open = advPanel.style.display === "none";
+        advPanel.style.display = open ? "flex" : "none";
+        advBtn.setAttribute("aria-expanded", String(open));
+      });
+    }
+    updateAdvancedBadge();
 
     $("#btn-calculate").addEventListener("click", () => {
       runCalculation();

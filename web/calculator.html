@@ -6,7 +6,7 @@
   <meta name="description" content="NAD Atlas Calculator — Net Auditory Distance consonant cluster calculator for 2,186 languages (Basic without vowels & Extended with vowels, optional (mor)phonotactic tagging, preferability index & detailed component indices)." />
   <title>NAD Calculator — NAD Atlas</title>
   <link rel="icon" type="image/png" href="img/nad-logo.png" />
-  <link rel="stylesheet" href="css/styles.css?v=3.8" />
+  <link rel="stylesheet" href="css/styles.css?v=4.0" />
 </head>
 <body>
   <header class="site-header">
@@ -118,7 +118,7 @@
       <!-- Quiet 1-line Provenance Strip -->
       <div class="prov-inline">
         <div>
-          <span id="prov-badge" class="badge badge-uam">UAM Curated</span>
+          <span id="prov-badge" class="badge badge-uam">AMU Curated</span>
           <strong id="prov-name" style="color:var(--burgundy-dark);margin-left:6px;">Loading…</strong>
           <span id="prov-meta" style="margin-left:8px;"></span>
         </div>
@@ -139,12 +139,17 @@
 
         <!-- Mode 1: Direct Clusters -->
         <div id="panel-mode-clusters">
-          <div style="display:flex;justify-content:flex-end;margin-bottom:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">
+            <label for="file-batch-upload" class="btn btn-sm" style="cursor:pointer;" title="Upload a .csv or .txt file with clusters (optional frequency &amp; P/M/B status columns)">
+              ↑ Upload CSV / TXT
+            </label>
+            <input type="file" id="file-batch-upload" accept=".csv,.tsv,.txt,text/csv,text/plain" style="display:none;" />
             <button id="btn-examples" class="btn btn-sm" type="button">Examples</button>
           </div>
-          <textarea id="clusters-input" class="cluster-textarea" spellcheck="false" placeholder="One cluster per line, e.g.&#10;klV&#10;Vst&#10;VndV&#10;stɹV"></textarea>
+          <textarea id="clusters-input" class="cluster-textarea" spellcheck="false" placeholder="One cluster per line (or paste CSV: cluster, freq, P/M/B), e.g.&#10;klV&#10;Vst&#10;VndV&#10;stɹV"></textarea>
+          <div id="upload-report" class="extract-report" style="display:none;"></div>
           <div class="help-hint" id="input-hint">
-            One cluster per line. Mark vowel(s): <code>CCV</code>, <code>VCC</code>, <code>VCCV</code>, <code>CCCV</code>, <code>VCCC</code>, <code>VCCCV</code>.
+            One cluster per line (or <code>cluster, freq, P/M/B</code>). Mark vowel(s): <code>CCV</code>, <code>VCC</code>, <code>VCCV</code>, <code>CCCV</code>, <code>VCCC</code>, <code>VCCCV</code>.
           </div>
           <div class="btn-row">
             <button id="btn-calculate" class="btn btn-primary" type="button">Calculate NAD</button>
@@ -215,6 +220,27 @@
         </table>
       </div>
     </section>
+
+    <!-- Live Statistical Charts & Spearman Correlation (Hidden until Results Exist — Hick's Law) -->
+    <section id="charts-card" class="card" style="display:none;">
+      <div class="card-header" style="margin-bottom:10px;">
+        <h2 class="card-title">Visual Analysis &amp; Statistics</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <div class="input-mode-tabs" role="tablist" aria-label="Chart selector">
+            <button type="button" class="input-mode-btn active" data-chart="dist" role="tab">NAD Distribution</button>
+            <button type="button" class="input-mode-btn" data-chart="morph" role="tab">Phonotactic vs. Morphonotactic</button>
+            <button type="button" class="input-mode-btn" data-chart="scatter" role="tab">NAD vs. Frequency (ρ)</button>
+          </div>
+          <label id="chart-log-wrap" class="checkbox-label" style="display:none;font-size:0.78rem;margin:0 4px;">
+            <input type="checkbox" id="chart-log-y" /> Log10 Y
+          </label>
+          <button id="btn-chart-svg" class="btn btn-sm" type="button">Export SVG</button>
+          <button id="btn-chart-png" class="btn btn-sm" type="button">Export PNG</button>
+        </div>
+      </div>
+      <div id="chart-stats-bar" class="results-summary" style="margin-bottom:10px;"></div>
+      <div id="chart-stage" class="chart-stage"></div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -224,9 +250,10 @@
     </div>
   </footer>
 
-  <script src="js/nad-engine.js?v=3.8"></script>
-  <script src="js/calc-page.js?v=3.8"></script>
-  <script src="js/calc-tour.js?v=3.8"></script>
+  <script src="js/nad-engine.js?v=4.0"></script>
+  <script src="js/calc-charts.js?v=4.0"></script>
+  <script src="js/calc-page.js?v=4.0"></script>
+  <script src="js/calc-tour.js?v=4.0"></script>
   <script>window.goatcounter={path:function(p){return p.startsWith('/nad-atlas')?p:'/nad-atlas'+(p.startsWith('/')?p:'/'+p);}};</script>
   <script data-goatcounter="https://akszoszk.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

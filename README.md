@@ -11,7 +11,7 @@
 ## Key Features
 
 - **2,186 Languages Across Explicit Provenance Tiers:**
-  - **11 UAM Curated Reference Profiles:** English, Polish, German, Ukrainian, Russian, Croatian, Belarusian, Georgian, Turkish, Slovak (UAM draft), plus a User-Defined Universal IPA Sandbox.
+  - **11 AMU Curated Reference Profiles:** English, Polish, German, Ukrainian, Russian, Croatian, Belarusian, Georgian, Turkish, Slovak (AMU draft), plus a User-Defined Universal IPA Sandbox.
   - **2,175 PHOIBLE 2.0 Auto-Mapped Inventories:** Deterministically derived from PHOIBLE 2.0's 37 distinctive features and linked to **Glottolog 5.3** coordinates, families, macroareas, and primary source grammars.
 - **Basic & Extended NAD Toggle:**
   - **Basic / Classic NAD (Dziubalska-Kołaczyk, 2014):** 5-pt MOA × 5-pt POA scale with a generic vowel `V`.
@@ -32,7 +32,7 @@ Full formal specifications are documented in [`docs/METHODOLOGY_NAD.md`](docs/ME
    - Revised NAD `(C, V)`: `NAD(C, V) = |MOA_C − MOA_V| + |POA_C − POA_V| + S/O`
 2. **AccStack / BootLoops-Inspired Open-Provenance Discipline:**
    - **Deterministic mapping (no LLM hallucination):** All MOA, POA, and S/O values across 2,175 PHOIBLE languages are computed by auditable code in [`scripts/02_build_languages.py`](scripts/02_build_languages.py).
-   - **Planted-truth validation ([`docs/planted_truth_audit.json`](docs/planted_truth_audit.json)):** Tested against manually curated UAM Polish (`pl-new`) and English (`eng-new`) reference tables with **100% agreement (43/43 overlapping phonemes across SON, MOA, and POA)**.
+   - **Planted-truth validation ([`docs/planted_truth_audit.json`](docs/planted_truth_audit.json)):** Tested against manually curated AMU Polish (`pl-new`) and English (`eng-new`) reference tables with **100% agreement (43/43 overlapping phonemes across SON, MOA, and POA)**.
    - **Exact parity suite ([`scripts/03_verify_nad.py`](scripts/03_verify_nad.py)):** **42/42 automated tests** verifying exact computational parity with `apiejh/kalkulator_NAD`.
    - **Expert-in-the-loop curation:** Linguists can inspect primary source grammar citations, adjust any phoneme's MOA/POA live in the browser, and export curated JSON profiles.
 

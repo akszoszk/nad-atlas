@@ -958,6 +958,29 @@ code {
   gap: 6px;
 }
 
+/* ==================== LIVE STATISTICAL CHARTS & DRAG-DROP UPLOAD ==================== */
+.chart-stage {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  min-height: 120px;
+}
+
+.chart-empty {
+  text-align: center;
+  padding: 28px 18px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.cluster-textarea.drag-over {
+  border-color: var(--burgundy);
+  background: var(--burgundy-soft);
+  box-shadow: 0 0 0 3px rgba(102, 11, 59, 0.16);
+}
+
 .guide-step-num {
   display: inline-flex;
   align-items: center;

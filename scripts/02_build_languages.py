@@ -55,25 +55,25 @@ LEGACY_KEY_TO_IPA_BY_LANG = {
 # Note: English and Polish bundle BOTH Classic (default, without vowels V) and Revised (extended, with vowels 17x9)
 # so researchers can switch seamlessly with a single toggle.
 UAM_METADATA = [
-    ("eng", "English (UAM Curated)", "stan1293", "eng", "Indo-European", "Eurasia", "classic", "eng-new",
+    ("eng", "English (AMU Curated)", "stan1293", "eng", "Indo-European", "Eurasia", "classic", "eng-new",
      "Dziubalska-Kołaczyk, K., Pietrala, D., & Aperliński, G. (2014/2019). NAD Phonotactic Calculator (English Basic & Extended/Revised). AMU Poznań."),
-    ("pl", "Polish (UAM Curated)", "poli1260", "pol", "Indo-European", "Eurasia", "classic", "pl-new",
+    ("pl", "Polish (AMU Curated)", "poli1260", "pol", "Indo-European", "Eurasia", "classic", "pl-new",
      "Dziubalska-Kołaczyk, K., Pietrala, D., & Aperliński, G. (2014/2019). NAD Phonotactic Calculator (Polish Basic & Extended/Revised). AMU Poznań."),
-    ("de", "German (UAM Curated)", "stan1295", "deu", "Indo-European", "Eurasia", "classic", None,
+    ("de", "German (AMU Curated)", "stan1295", "deu", "Indo-European", "Eurasia", "classic", None,
      "Dziubalska-Kołaczyk, K. et al. / AMU Poznań & University of Vienna (German NAD profile)."),
-    ("ukr", "Ukrainian (UAM Curated)", "ukra1253", "ukr", "Indo-European", "Eurasia", "classic", None,
+    ("ukr", "Ukrainian (AMU Curated)", "ukra1253", "ukr", "Indo-European", "Eurasia", "classic", None,
      "AMU Poznań NAD Phonotactic Calculator (Ukrainian profile; Kononenko-Szoszkiewicz et al.)."),
-    ("rus", "Russian (UAM Curated)", "russ1263", "rus", "Indo-European", "Eurasia", "classic", None,
+    ("rus", "Russian (AMU Curated)", "russ1263", "rus", "Indo-European", "Eurasia", "classic", None,
      "AMU Poznań NAD Phonotactic Calculator (Russian profile)."),
-    ("hr", "Croatian (UAM Curated)", "croa1245", "hrv", "Indo-European", "Eurasia", "classic", None,
+    ("hr", "Croatian (AMU Curated)", "croa1245", "hrv", "Indo-European", "Eurasia", "classic", None,
      "AMU Poznań NAD Phonotactic Calculator (Croatian profile)."),
-    ("slov", "Slovak (UAM Draft)", "slov1269", "slk", "Indo-European", "Eurasia", "classic", None,
+    ("slov", "Slovak (AMU Draft)", "slov1269", "slk", "Indo-European", "Eurasia", "classic", None,
      "AMU Poznań / Slovak NAD draft (from Desktop/NAD/Slovak/slov.json; includes syllabic sonorants ṛ, l̩ and affricates ts, dz)."),
-    ("bel", "Belarusian (UAM Curated)", "bela1254", "bel", "Indo-European", "Eurasia", "classic", None,
+    ("bel", "Belarusian (AMU Curated)", "bela1254", "bel", "Indo-European", "Eurasia", "classic", None,
      "AMU Poznań NAD Phonotactic Calculator (Belarusian profile)."),
-    ("ge", "Georgian (UAM Curated)", "nucl1302", "kat", "Kartvelian", "Eurasia", "classic", None,
+    ("ge", "Georgian (AMU Curated)", "nucl1302", "kat", "Kartvelian", "Eurasia", "classic", None,
      "AMU Poznań NAD Phonotactic Calculator (Georgian profile, incl. ejectives)."),
-    ("turk", "Turkish (UAM Curated)", "nucl1301", "tur", "Turkic", "Eurasia", "classic", None,
+    ("turk", "Turkish (AMU Curated)", "nucl1301", "tur", "Turkic", "Eurasia", "classic", None,
      "AMU Poznań NAD Phonotactic Calculator (Turkish profile; IDUB project, Dziubalska-Kołaczyk et al.)."),
     ("custom", "User-Defined (Universal IPA Sandbox)", "", "", "Custom", "Global", "classic", None,
      "Editable IPA sandbox from AMU Poznań NAD Calculator (customize any MOA/POA value live)."),
@@ -416,9 +416,9 @@ def load_uam_languages() -> tuple[list[dict], dict[str, dict]]:
                 "Draft Slovak NAD profile imported from Desktop/NAD/Slovak/slov.json (multi-char ts, dz, l̩ supported natively)."
                 if code == "slov"
                 else (
-                    "Verified UAM reference profile supporting both Basic/Classic NAD (without vowels, generic V) and Extended/Revised NAD (with vowels, 17x9 MOA/POA)."
+                    "Verified AMU reference profile supporting both Basic/Classic NAD (without vowels, generic V) and Extended/Revised NAD (with vowels, 17x9 MOA/POA)."
                     if len(scales) == 2
-                    else "Verified UAM reference profile — exact 100% parity with original AMU NAD Calculator (apiejh/kalkulator_NAD)."
+                    else "Verified AMU reference profile — exact 100% parity with original AMU NAD Calculator (apiejh/kalkulator_NAD)."
                 )
             ),
             "aliases": alias_bundle,

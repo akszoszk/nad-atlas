@@ -11,7 +11,7 @@
       target: "#tour-lang-picker",
       title: "1. Choose Any of 2,186 Languages",
       body:
-        "Start with one of <strong>11 UAM Curated reference profiles</strong> (English, Polish, Slovak, German, etc.) or explore <strong>2,175 world languages</strong> from PHOIBLE 2.0. Type in the compact <em>Filter</em> box to search by language name, family, region, or Glottocode.",
+        "Start with one of <strong>11 AMU Curated reference profiles</strong> (English, Polish, Slovak, German, etc.) or explore <strong>2,175 world languages</strong> from PHOIBLE 2.0. Type in the compact <em>Filter</em> box to search by language name, family, region, or Glottocode.",
     },
     {
       target: "#tour-scale-toggle",

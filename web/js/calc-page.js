@@ -19,6 +19,8 @@
     morphTagsByIndex: {}, // preserves user's manual row-level status choices across re-renders
     inputMode: "clusters", // "clusters" | "words"
     extractedMeta: {},     // cluster -> { freq, examples } when populated via IPA Word Extractor
+    activeChart: "dist",   // "dist" | "morph" | "scatter"
+    lastChartSvg: "",
   };
 
   const REVISED_MOA_COLS = [
@@ -85,32 +87,52 @@
     return state.chunksCache[chunkKey];
   }
 
+  function normalizeMorphTag(raw) {
+    const tag = String(raw || "").trim().replace(/^["']|["']$/g, "").toLowerCase();
+    if (!tag) return "";
+    if (tag === "p" || tag.startsWith("phono") || tag === "lexical") return "phonotactic";
+    if (tag === "m" || tag.startsWith("morph")) return "morphonotactic";
+    if (tag === "b" || tag === "both" || tag.includes("both")) return "both";
+    return "";
+  }
+
   /**
-   * Parse optional (mor)phonotactic annotation from a single input line.
+   * Parse optional (mor)phonotactic status & numeric frequency from a single input line.
    * Supports:
-   *   - "klV [P]" / "klV, phonotactic" / "klV\tP"  -> status = "phonotactic"
-   *   - "Vst [M]" / "s+trV" / "Vst, morphonotactic" -> status = "morphonotactic" (strips '+' before NAD calc)
-   *   - "Vst [B]" / "Vst, both"                    -> status = "both"
+   *   - "klV [P]" / "klV, phonotactic" / "klV\tP"
+   *   - "klV, 142, P" / "klV; 142; M" / "klV\t142"
+   *   - "s+trV" (automatically marks morphonotactic & strips '+' before NAD calc)
    */
   function parseClusterLine(rawLine) {
     let text = rawLine.trim();
     let status = "";
+    let freq = null;
     let rawDisplay = text;
 
     // Bracket tag: [P], [M], [B]
     const br = text.match(/\s*\[(p|m|b|phonotactic|morphonotactic|both)\]\s*$/i);
     if (br) {
-      const code = br[1].toLowerCase();
-      status = code.startsWith("p") ? "phonotactic" : code.startsWith("m") ? "morphonotactic" : "both";
+      status = normalizeMorphTag(br[1]);
       text = text.slice(0, br.index).trim();
-    } else if (/[,;\t]/.test(text)) {
-      const parts = text.split(/[,;\t]+/).map((s) => s.trim());
+    }
+
+    if (/[,;\t]/.test(text)) {
+      const parts = text.split(/[,;\t]+/).map((s) => s.trim().replace(/^["']|["']$/g, ""));
       if (parts.length >= 2) {
-        const tag = parts[1].toLowerCase();
-        if (tag === "p" || tag.startsWith("phono")) status = "phonotactic";
-        else if (tag === "m" || tag.startsWith("morph")) status = "morphonotactic";
-        else if (tag === "b" || tag === "both" || tag.includes("both")) status = "both";
-        if (status) text = parts[0];
+        let consumed = false;
+        for (let i = 1; i < parts.length; i++) {
+          const p = parts[i];
+          if (!p) continue;
+          const st = normalizeMorphTag(p);
+          if (st && !status) {
+            status = st;
+            consumed = true;
+          } else if (/^\d+(\.\d+)?$/.test(p) && freq === null) {
+            freq = Number(p);
+            consumed = true;
+          }
+        }
+        if (consumed) text = parts[0];
       }
     }
 
@@ -123,7 +145,179 @@
       rawDisplay = text;
     }
 
-    return { clusterForCalc: text, displayCluster: rawDisplay, parsedStatus: status };
+    return { clusterForCalc: text, displayCluster: rawDisplay, parsedStatus: status, parsedFreq: freq };
+  }
+
+  function handleUploadedFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const raw = String(reader.result || "").replace(/^\uFEFF/, "");
+      const rawLines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (!rawLines.length) return;
+
+      // Detect delimiter & optional header row
+      const first = rawLines[0];
+      const delim = first.includes("\t") ? "\t" : first.includes(";") ? ";" : ",";
+      const splitRow = (line) => line.split(delim).map((c) => c.trim().replace(/^["']|["']$/g, ""));
+
+      const firstCols = splitRow(first).map((c) => c.toLowerCase());
+      let hasHeader = false;
+      let colCluster = 0;
+      let colFreq = -1;
+      let colStatus = -1;
+
+      const headerMatch = firstCols.some((c) =>
+        /^(cluster|clusters|ipa|form|sequence|zbitka|klaster|freq|frequency|count|tokens|status|type|morph)/.test(c)
+      );
+      if (headerMatch) {
+        hasHeader = true;
+        firstCols.forEach((c, idx) => {
+          if (/^(cluster|clusters|ipa|form|sequence|zbitka|klaster)/.test(c)) colCluster = idx;
+          else if (/^(freq|frequency|count|tokens|n$)/.test(c)) colFreq = idx;
+          else if (/^(status|type|morph|category|class)/.test(c)) colStatus = idx;
+        });
+      }
+
+      const dataLines = hasHeader ? rawLines.slice(1) : rawLines;
+      const formatted = [];
+      let withFreq = 0;
+      let withStatus = 0;
+
+      dataLines.forEach((line) => {
+        if (hasHeader) {
+          const cols = splitRow(line);
+          const cl = cols[colCluster] || "";
+          if (!cl) return;
+          const out = [cl];
+          if (colFreq >= 0 && cols[colFreq] && /^\d+(\.\d+)?$/.test(cols[colFreq])) {
+            out.push(cols[colFreq]);
+            withFreq += 1;
+          }
+          if (colStatus >= 0 && cols[colStatus]) {
+            const st = normalizeMorphTag(cols[colStatus]);
+            if (st) {
+              out.push(st);
+              withStatus += 1;
+            }
+          }
+          formatted.push(out.join(", "));
+        } else {
+          const parsed = parseClusterLine(line);
+          if (parsed.parsedFreq !== null) withFreq += 1;
+          if (parsed.parsedStatus) withStatus += 1;
+          formatted.push(line);
+        }
+      });
+
+      state.extractedMeta = {};
+      state.morphTagsByIndex = {};
+      setInputMode("clusters");
+      $("#clusters-input").value = formatted.join("\n");
+
+      const rep = $("#upload-report");
+      if (rep) {
+        rep.innerHTML =
+          `<strong>Loaded ${formatted.length} cluster(s)</strong> from <code>${esc(file.name)}</code>` +
+          (withFreq ? ` · <strong>${withFreq}</strong> with frequency` : "") +
+          (withStatus ? ` · <strong>${withStatus}</strong> with (mor)phonotactic status` : "") +
+          `.`;
+        rep.classList.remove("has-warn");
+        rep.style.display = "block";
+      }
+      runCalculation();
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function loadDemoDatasetWithFreq() {
+    const segs = state.workingSegments;
+    const vowels = Object.keys(segs).filter((k) => segs[k].isVowel);
+    const v = vowels.includes("V") ? "V" : vowels.includes("a") ? "a" : vowels[0] || "V";
+    const id = state.currentLang ? state.currentLang.id : "";
+    let rows;
+    if (id === "uam_pl") {
+      rows = [
+        `pr${v}, 540, P`,
+        `kl${v}, 320, P`,
+        `tr${v}, 480, P`,
+        `kr${v}, 390, P`,
+        `${v}nd${v}, 260, P`,
+        `st${v}, 210, B`,
+        `${v}st, 195, B`,
+        `s+tr${v}, 85, M`,
+        `sp${v}, 140, B`,
+        `t͡ʂt${v}, 24, M`,
+      ];
+    } else {
+      rows = [
+        `pɹ${v}, 620, P`,
+        `kl${v}, 380, P`,
+        `pl${v}, 410, P`,
+        `tɹ${v}, 530, P`,
+        `${v}nd${v}, 460, P`,
+        `stɹ${v}, 240, P`,
+        `${v}st, 290, B`,
+        `st${v}, 185, P`,
+        `${v}k+st, 48, M`,
+        `${v}p+t, 64, M`,
+      ];
+    }
+    state.extractedMeta = {};
+    state.morphTagsByIndex = {};
+    setInputMode("clusters");
+    $("#clusters-input").value = rows.join("\n");
+    $("#opt-morphonotactics").checked = true;
+    updateAdvancedBadge();
+    runCalculation();
+  }
+
+  function renderChartsPanel() {
+    const card = $("#charts-card");
+    if (!card || !window.NADCharts) return;
+    const res = state.lastResults;
+    if (!res || !res.length || !res.some((r) => r.ok)) {
+      card.style.display = "none";
+      state.lastChartSvg = "";
+      return;
+    }
+
+    card.style.display = "block";
+    const mode = state.activeChart;
+    const langName = state.currentLang ? state.currentLang.name : "Language";
+    const logWrap = $("#chart-log-wrap");
+    if (logWrap) logWrap.style.display = mode === "scatter" ? "inline-flex" : "none";
+
+    let out;
+    if (mode === "morph") {
+      out = window.NADCharts.renderMorphComparisonChart(res, langName, state.currentScale);
+    } else if (mode === "scatter") {
+      const useLog = Boolean($("#chart-log-y") && $("#chart-log-y").checked);
+      out = window.NADCharts.renderScatterChart(res, langName, state.currentScale, useLog);
+    } else {
+      out = window.NADCharts.renderDistributionChart(res, langName, state.currentScale);
+    }
+
+    const stage = $("#chart-stage");
+    const statsBar = $("#chart-stats-bar");
+    const btnSvg = $("#btn-chart-svg");
+    const btnPng = $("#btn-chart-png");
+
+    if (out.ok) {
+      state.lastChartSvg = out.svg;
+      stage.innerHTML = out.svg;
+      statsBar.innerHTML = out.statsHtml || "";
+      if (btnSvg) btnSvg.disabled = false;
+      if (btnPng) btnPng.disabled = false;
+    } else {
+      state.lastChartSvg = "";
+      stage.innerHTML = `<div class="chart-empty">${out.emptyHtml}</div>`;
+      statsBar.innerHTML = "";
+      if (btnSvg) btnSvg.disabled = true;
+      if (btnPng) btnPng.disabled = true;
+      const demoBtn = $("#btn-chart-load-demo");
+      if (demoBtn) demoBtn.addEventListener("click", loadDemoDatasetWithFreq);
+    }
   }
 
   function populateLanguageSelect(filterText, keepId) {
@@ -146,7 +340,7 @@
     sel.innerHTML = "";
     if (uam.length) {
       const grp = document.createElement("optgroup");
-      grp.label = `★ UAM Curated Reference (${uam.length})`;
+      grp.label = `★ AMU Curated Reference (${uam.length})`;
       uam.forEach((l) => {
         const opt = document.createElement("option");
         opt.value = l.id;
@@ -187,7 +381,7 @@
     btnRev.disabled = !hasRevised;
     btnRev.title = hasRevised
       ? "Revised NAD (2019+): 17×9 scale with individual vowels"
-      : "This UAM curated profile only has a Basic (no vowels) table — choose the PHOIBLE version of this language for Extended vowel-specific NAD";
+      : "This AMU curated profile only has a Basic (no vowels) table — choose the PHOIBLE version of this language for Extended vowel-specific NAD";
 
     btnCls.classList.toggle("active", state.currentScale === "classic");
     btnRev.classList.toggle("active", state.currentScale === "revised");
@@ -229,7 +423,7 @@
     const isUam = L.tier === "uam_curated";
     const badge = $("#prov-badge");
     badge.className = "badge " + (isUam ? "badge-uam" : "badge-phoible");
-    badge.textContent = isUam ? "UAM Curated" : L.sourceDb;
+    badge.textContent = isUam ? "AMU Curated" : L.sourceDb;
     $("#prov-name").textContent = L.name;
 
     const parts = [];
@@ -645,6 +839,7 @@
         const target = state.lastResults.find((x) => x._rowIdx === idx);
         if (target) target.morphStatus = sel.value;
         renderMorphSummary(state.lastResults);
+        renderChartsPanel();
       });
     });
   }
@@ -666,7 +861,7 @@
       evaluated.displayCluster = parsed.displayCluster;
       evaluated.morphStatus = parsed.parsedStatus || state.morphTagsByIndex[idx] || "";
       const meta = state.extractedMeta[parsed.displayCluster] || state.extractedMeta[parsed.clusterForCalc];
-      evaluated.freq = meta ? meta.freq : null;
+      evaluated.freq = parsed.parsedFreq !== null ? parsed.parsedFreq : (meta ? meta.freq : null);
       evaluated.sourceWords = meta ? meta.examples : [];
       return evaluated;
     });
@@ -679,6 +874,7 @@
     window.NADEngine.assignPreferabilityRanks(res);
     state.lastResults = res;
     renderResultsTable();
+    renderChartsPanel();
   }
 
   function updateAdvancedBadge() {
@@ -757,7 +953,61 @@
     });
     $("#clusters-input").addEventListener("input", () => {
       state.extractedMeta = {};
+      const rep = $("#upload-report");
+      if (rep) rep.style.display = "none";
     });
+
+    // Batch CSV/TXT Upload (file picker + drag-and-drop onto textarea)
+    const fileInp = $("#file-batch-upload");
+    if (fileInp) {
+      fileInp.addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) handleUploadedFile(f);
+        fileInp.value = "";
+      });
+    }
+    const ta = $("#clusters-input");
+    if (ta) {
+      ta.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        ta.classList.add("drag-over");
+      });
+      ta.addEventListener("dragleave", () => ta.classList.remove("drag-over"));
+      ta.addEventListener("drop", (e) => {
+        e.preventDefault();
+        ta.classList.remove("drag-over");
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleUploadedFile(f);
+      });
+    }
+
+    // Live Statistical Charts Controls
+    document.querySelectorAll("#charts-card button[data-chart]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#charts-card button[data-chart]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeChart = btn.dataset.chart;
+        renderChartsPanel();
+      });
+    });
+    const logChk = $("#chart-log-y");
+    if (logChk) logChk.addEventListener("change", renderChartsPanel);
+    const svgBtn = $("#btn-chart-svg");
+    if (svgBtn) {
+      svgBtn.addEventListener("click", () => {
+        if (!state.lastChartSvg) return;
+        const id = state.currentLang ? state.currentLang.id : "nad";
+        window.NADCharts.exportSvg(state.lastChartSvg, `nad_chart_${id}_${state.activeChart}.svg`);
+      });
+    }
+    const pngBtn = $("#btn-chart-png");
+    if (pngBtn) {
+      pngBtn.addEventListener("click", () => {
+        if (!state.lastChartSvg) return;
+        const id = state.currentLang ? state.currentLang.id : "nad";
+        window.NADCharts.exportPng(state.lastChartSvg, `nad_chart_${id}_${state.activeChart}.png`);
+      });
+    }
 
     $("#include-sonority").addEventListener("change", () => {
       updateAdvancedBadge();
@@ -814,6 +1064,7 @@
       state.lastResults = [];
       state.morphTagsByIndex = {};
       renderResultsTable();
+      renderChartsPanel();
     });
     $("#btn-reset-values").addEventListener("click", () => {
       resetWorkingSegments();

@@ -156,3 +156,11 @@ Pobrano i zindeksowano (SHA-256 w `data_raw/manifest.json`):
   * ukryto domyślnie zaawansowane moduły badawcze (`Include S/O (+1)`, `(Mor)phonotactic status`, `Preferability Rank & MOA/POA/S/O`, `Sort by Preferability Index`) w zwijanym panelu z dynamicznym licznikiem aktywnych opcji (`#advanced-active-badge`),
   * zastąpiono ciężką ramkę u góry spokojnym paskiem tytułowym z przyciskami **▶ Start Guided Tour** oraz **Quick Guide ▾**.
 * Stworzono bez żadnych zewnętrznych bibliotek **6-krokowy interaktywny przewodnik z podświetleniem (`web/js/calc-tour.js`)**: przyciemnione tło, ramka podświetlająca kolejne sekcje kalkulatora, automatyczne otwieranie panelu *Research Options* w Kroku 5 (i jego zamykanie przy wyjściu), obsługa klawiatury (`←`, `→`, `Esc`) oraz anonimowe zdarzenie GoatCounter `/nad-atlas/event/tour/start`. Zweryfikowano na żywo w przeglądarce (`0` błędów konsoli, zero poziomego przepełnienia).
+
+## Krok 20 — Ujednolicenie etykiet na `AMU Curated` oraz Etap 2: Import CSV/TXT + Wykresy statystyczne na żywo (SVG/PNG + korelacja Spearmana $\rho$)
+* Zamieniono wszystkie widoczne dla użytkownika etykiety `UAM Curated` / `UAM Draft` na angielski skrót **`AMU Curated`** / **`AMU Draft`** (*Adam Mickiewicz University*) na wszystkich stronach, w `README.md`, `web/js/calc-page.js`, `web/js/calc-tour.js` oraz w `scripts/02_build_languages.py` (przebudowano `catalog.*` i `chunks/uam.*`; `42/42 PASSED`, 100% Planted Truth).
+* Dodano **Import plików `.csv` / `.txt` (Batch Upload + drag & drop)** w `web/calculator.html` i `web/js/calc-page.js`: automatyczne wykrywanie nagłówków (`cluster`, `freq`, `status`) i separatorów (`,`, `;`, `\t`), a także obsługę wklejania `cluster, freq, P/M/B` prosto z Excela.
+* Zbudowano moduł **wykresów statystycznych na żywo (`web/js/calc-charts.js`)** w czystym wektorowym SVG z eksportem **SVG** oraz **PNG (2× Retina)**:
+  1. **NAD Product Distribution** (histogram preferowanych vs. niepreferowanych ze średnią, medianą i SD),
+  2. **Phonotactic vs. Morphonotactic vs. Both** (dwupanelowe porównanie % preferowanych i średniego NAD Product — test hipotezy H2),
+  3. **NAD vs. Frequency ($\rho$)** (wykres rozrzutu z opcjonalną skalą **Log10 Y**, linią trendu oraz dokładną korelacją rangową **Spearmana $\rho$** i dwustronnym **$p$-value**).

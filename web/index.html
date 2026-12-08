@@ -73,7 +73,7 @@
 
         <div class="atlas-cap">
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-            <span><span style="display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:#660b3b;border:1px solid #fff;margin-right:5px;vertical-align:-1px;"></span><strong>UAM Curated (11)</strong></span>
+            <span><span style="display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:#660b3b;border:1px solid #fff;margin-right:5px;vertical-align:-1px;"></span><strong>AMU Curated (11)</strong></span>
             <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#660b3b;margin-right:4px;vertical-align:-1px;"></span>Africa</span>
             <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#36384c;margin-right:4px;vertical-align:-1px;"></span>Eurasia</span>
             <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#a65d37;margin-right:4px;vertical-align:-1px;"></span>Australia</span>
@@ -92,7 +92,7 @@
     <div class="stat-ribbon-inner">
       <div><div class="sr-val">2,186</div><div class="sr-lbl">Languages in catalog</div></div>
       <div><div class="sr-val">2,181</div><div class="sr-lbl">Mapped with coordinates</div></div>
-      <div><div class="sr-val">11</div><div class="sr-lbl">UAM Curated profiles</div></div>
+      <div><div class="sr-val">11</div><div class="sr-lbl">AMU Curated profiles</div></div>
       <div><div class="sr-val">100%</div><div class="sr-lbl">Parity with AMU NAD Calculator</div></div>
     </div>
   </div>
@@ -228,7 +228,7 @@
           <h3>Contact Us &amp; Contribute a Language</h3>
           <p>
             Have questions about NAD Atlas, want to report a phonological correction, or submit a curated language table
-            for inclusion in the UAM reference collection? Reach out by email.
+            for inclusion in the AMU reference collection? Reach out by email.
           </p>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
@@ -272,7 +272,7 @@
           document.getElementById("hsel-name").textContent = lang.name;
           const b = document.getElementById("hsel-badge");
           b.className = "badge " + (lang.tier === "uam_curated" ? "badge-uam" : "badge-phoible");
-          b.textContent = lang.tier === "uam_curated" ? "UAM Curated" : lang.sourceDb;
+          b.textContent = lang.tier === "uam_curated" ? "AMU Curated" : lang.sourceDb;
           document.getElementById("hsel-meta").textContent =
             `${lang.family} · ${lang.macroarea} · Glottocode: ${lang.glottocode || "—"} · ${lang.consonants}C / ${lang.vowels}V`;
 

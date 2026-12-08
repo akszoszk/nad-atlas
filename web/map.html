@@ -61,7 +61,7 @@
           <label class="field-label" for="map-tier">Provenance Tier</label>
           <select id="map-tier">
             <option value="">All languages (2,181 mapped)</option>
-            <option value="uam_curated">UAM Curated Reference only</option>
+            <option value="uam_curated">AMU Curated Reference only</option>
             <option value="phoible_auto">PHOIBLE 2.0 Auto-Mapped</option>
           </select>
         </div>
@@ -85,7 +85,7 @@
           <span id="map-visible-count">Loading 2,181 geolocated languages…</span>
           <span>
             <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#660b3b;border:1.5px solid #fff;box-shadow:0 0 0 1px #660b3b;vertical-align:-1px;margin-right:4px;"></span>
-            UAM Curated &nbsp;·&nbsp; Scroll to zoom, drag to pan
+            AMU Curated &nbsp;·&nbsp; Scroll to zoom, drag to pan
           </span>
         </div>
 
@@ -144,7 +144,7 @@
           tooltip.innerHTML =
             `<strong>${lang.name}</strong><br>` +
             `${lang.family} · ${lang.macroarea}<br>` +
-            `${lang.consonants}C / ${lang.vowels}V · ${lang.tier === "uam_curated" ? "UAM Curated" : lang.sourceDb}`;
+            `${lang.consonants}C / ${lang.vowels}V · ${lang.tier === "uam_curated" ? "AMU Curated" : lang.sourceDb}`;
           tooltip.style.left = Math.min(mx + 14, canvas.clientWidth - 220) + "px";
           tooltip.style.top = Math.max(10, my - 12) + "px";
           tooltip.style.display = "block";
@@ -165,7 +165,7 @@
         document.getElementById("sel-name").textContent = lang.name;
         const b = document.getElementById("sel-badge");
         b.className = "badge " + (lang.tier === "uam_curated" ? "badge-uam" : "badge-phoible");
-        b.textContent = lang.tier === "uam_curated" ? "UAM Curated" : lang.sourceDb;
+        b.textContent = lang.tier === "uam_curated" ? "AMU Curated" : lang.sourceDb;
         document.getElementById("sel-meta").innerHTML =
           `Glottocode: ${
             lang.glottocode

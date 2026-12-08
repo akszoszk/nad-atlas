@@ -134,3 +134,11 @@ Pobrano i zindeksowano (SHA-256 w `data_raw/manifest.json`):
 * Zweryfikowano oficjalne zasady cytowania **AccStack** (`https://accstack.org/`), **BootLoops** (`arXiv:2610.02286`, `https://bootloops.ai/`), **PHOIBLE 2.0**, **Glottolog 5.3** oraz **Dziubalska-Kołaczyk (2019, DOI `10.1515/flih-2019-0006`)**; dodano wpis cytowania dla **NAD Atlas (v2)** z adresem `https://alokon1-nad.web.amu.edu.pl/` w `web/about.html` oraz ujednolicono klikalne linki licencji CC w stopkach wszystkich 6 stron.
 * Dodano bezpieczny plik `web/.htaccess` (UTF-8, kompresja gzip, przekierowanie HTTPS) oraz interaktywny skrypt wysyłki na serwer UAM: `deploy_to_amu_ftp.bat` + `scripts/deploy_ftp.py` (hasło wpisywane lokalnie w terminalu, nigdy nie zapisywane na dysku ani w czacie) oraz zaktualizowano `docs/DEPLOYMENT_AMU.md`.
 * **Wdrożenie produkcyjne zakończone sukcesem (2026-12-08):** wszystkie 6 podstron oraz zasoby JS/CSS/dane pod adresem `https://alokon1-nad.web.amu.edu.pl/` odpowiadają kodem `HTTP 200` z aktywną kompresją `gzip` z `.htaccess` (`catalog.js` skompresowany z `722 KB` do `86 KB`).
+
+## Krok 17 — Korekta cytowań (`CITATION.cff`, `B&B Phonology 2002`, usunięcie `v1`/`v2`) oraz statystyki GoatCounter
+* Zaktualizowano `CITATION.cff`, `README.md` oraz `web/about.html` (Alona Kononenko-Szoszkiewicz jako wyłączna autorka **NAD Atlas**, usunięto etykiety `v1`/`v2`, dodano fundamentalną monografię *Beats-and-Binding Phonology*, Dziubalska-Kołaczyk 2002).
+* Wdrożono zgodne z RODO/GDPR (bez cookies) statystyki **GoatCounter** (`https://akszoszk.goatcounter.com`) dla wszystkich 3 witryn z rozdzielonymi prefiksami ścieżek:
+  * **NAD Atlas** (`/nad-atlas/...` na wszystkich 6 podstronach + anonimowe zdarzenie `/nad-atlas/event/calc/<język>/<skala>` w `web/js/calc-page.js`),
+  * **Strona osobista** (`akszoszk.github.io`: `/...`),
+  * **NatLingLab** (`natlinglab2026.web.amu.edu.pl`: `/natlinglab/...`).
+* Dodano wykluczenie bieżącego adresu IP w ustawieniach GoatCounter (`Ignore IPs`).

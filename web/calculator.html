@@ -6,7 +6,7 @@
   <meta name="description" content="NAD Atlas Calculator — Net Auditory Distance consonant cluster calculator for 2,186 languages (Basic without vowels & Extended with vowels, optional (mor)phonotactic tagging, preferability index & detailed component indices)." />
   <title>NAD Calculator — NAD Atlas</title>
   <link rel="icon" type="image/png" href="img/nad-logo.png" />
-  <link rel="stylesheet" href="css/styles.css?v=3.6" />
+  <link rel="stylesheet" href="css/styles.css?v=3.7" />
 </head>
 <body>
   <header class="site-header">
@@ -39,8 +39,8 @@
           <p style="margin:0;">Pick any language from the list (or type to filter). Switch between <strong>Basic NAD</strong> (default, without vowels — uses <code>V</code>) and <strong>Extended NAD</strong> (includes individual vowels &amp; finer POA/MOA).</p>
         </div>
         <div class="calc-guide-box">
-          <h3><span class="guide-step-num">2</span>Enter Consonant Clusters</h3>
-          <p style="margin:0;">Type or paste <strong>one cluster per line</strong>, or click sounds in the IPA matrix. Mark where the vowel sits: <code>klV</code> (initial), <code>Vst</code> (final), <code>VndV</code> (medial) — works for 2- and 3-consonant clusters.</p>
+          <h3><span class="guide-step-num">2</span>Enter Clusters or IPA Words</h3>
+          <p style="margin:0;">Type or paste <strong>one cluster per line</strong> (<code>klV</code>, <code>Vst</code>, <code>VndV</code>), click IPA buttons, or switch to <strong>Extract from IPA Words</strong> to paste whole IPA words and extract all clusters automatically.</p>
         </div>
         <div class="calc-guide-box">
           <h3><span class="guide-step-num">3</span>Analyze &amp; Customize</h3>
@@ -115,17 +115,47 @@
     <!-- Main Workspace: Cluster Input + IPA Matrix -->
     <section class="workspace-grid">
       <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Clusters</h2>
-          <button id="btn-examples" class="btn btn-sm" type="button">Examples</button>
+        <div class="card-header" style="margin-bottom:8px;">
+          <h2 class="card-title">Input</h2>
+          <div class="input-mode-tabs" role="tablist" aria-label="Input mode">
+            <button id="tab-mode-clusters" class="input-mode-btn active" type="button" role="tab" aria-selected="true">Clusters</button>
+            <button id="tab-mode-words" class="input-mode-btn" type="button" role="tab" aria-selected="false">Extract from IPA Words</button>
+          </div>
         </div>
-        <textarea id="clusters-input" class="cluster-textarea" spellcheck="false" placeholder="One cluster per line, e.g.&#10;klV&#10;Vst&#10;VndV&#10;stɹV"></textarea>
-        <div class="help-hint" id="input-hint">
-          One cluster per line. Mark vowel(s): <code>CCV</code>, <code>VCC</code>, <code>VCCV</code>, <code>CCCV</code>, <code>VCCC</code>, <code>VCCCV</code>.
+
+        <!-- Mode 1: Direct Clusters -->
+        <div id="panel-mode-clusters">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:6px;">
+            <button id="btn-examples" class="btn btn-sm" type="button">Examples</button>
+          </div>
+          <textarea id="clusters-input" class="cluster-textarea" spellcheck="false" placeholder="One cluster per line, e.g.&#10;klV&#10;Vst&#10;VndV&#10;stɹV"></textarea>
+          <div class="help-hint" id="input-hint">
+            One cluster per line. Mark vowel(s): <code>CCV</code>, <code>VCC</code>, <code>VCCV</code>, <code>CCCV</code>, <code>VCCC</code>, <code>VCCCV</code>.
+          </div>
+          <div class="btn-row">
+            <button id="btn-calculate" class="btn btn-primary" type="button">Calculate NAD</button>
+            <button id="btn-clear-input" class="btn" type="button">Clear</button>
+          </div>
         </div>
-        <div class="btn-row">
-          <button id="btn-calculate" class="btn btn-primary" type="button">Calculate NAD</button>
-          <button id="btn-clear-input" class="btn" type="button">Clear</button>
+
+        <!-- Mode 2: Extract Clusters from Full IPA Words -->
+        <div id="panel-mode-words" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;">
+            <span style="font-size:0.78rem;color:var(--muted);">Paste whole IPA words (stress <code>ˈ ˌ</code>, <code>/ /</code>, <code>+</code> ok)</span>
+            <button id="btn-sample-words" class="btn btn-sm" type="button">Sample Words</button>
+          </div>
+          <textarea id="words-input" class="cluster-textarea" style="min-height:145px;" spellcheck="false" placeholder="One IPA word per line (or space-separated), e.g.&#10;/ˈklɑːs/&#10;ˈstɹiːt&#10;ˈpɹɒbləm&#10;ˈkɒntɛkst"></textarea>
+          <div class="extract-opts">
+            <label class="checkbox-label"><input type="checkbox" id="ext-pos-init" checked /> Initial</label>
+            <label class="checkbox-label"><input type="checkbox" id="ext-pos-med" checked /> Medial</label>
+            <label class="checkbox-label"><input type="checkbox" id="ext-pos-fin" checked /> Final</label>
+            <label class="checkbox-label"><input type="checkbox" id="ext-dedup" checked /> Deduplicate &amp; count freq</label>
+          </div>
+          <div class="btn-row">
+            <button id="btn-extract-words" class="btn btn-primary" type="button">Extract &amp; Calculate NAD →</button>
+            <button id="btn-clear-words" class="btn" type="button">Clear</button>
+          </div>
+          <div id="extract-report" class="extract-report" style="display:none;"></div>
         </div>
       </div>
 
@@ -180,8 +210,8 @@
     </div>
   </footer>
 
-  <script src="js/nad-engine.js?v=3.5"></script>
-  <script src="js/calc-page.js?v=3.6"></script>
+  <script src="js/nad-engine.js?v=3.7"></script>
+  <script src="js/calc-page.js?v=3.7"></script>
   <script>window.goatcounter={path:function(p){return p.startsWith('/nad-atlas')?p:'/nad-atlas'+(p.startsWith('/')?p:'/'+p);}};</script>
   <script data-goatcounter="https://akszoszk.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

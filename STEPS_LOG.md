@@ -142,3 +142,10 @@ Pobrano i zindeksowano (SHA-256 w `data_raw/manifest.json`):
   * **Strona osobista** (`akszoszk.github.io`: `/...`),
   * **NatLingLab** (`natlinglab2026.web.amu.edu.pl`: `/natlinglab/...`).
 * Dodano wykluczenie bieżącego adresu IP w ustawieniach GoatCounter (`Ignore IPs`).
+
+## Krok 18 — Ekstraktor zbitek spółgłoskowych z pełnych słów IPA (*Extract from IPA Words*)
+* Rozszerzono `web/js/nad-engine.js` o funkcje `tokenizeWordForExtraction()` oraz `extractClustersFromWords()`:
+  * automatycznie usuwa znaki prozodyczne (`ˈ`, `ˌ`, `.`, `/`, `[`, `]`),
+  * w trybie **Basic** (bez samogłosek) automatycznie mapuje dowolne samogłoski IPA na uogólnione `V`, a w trybie **Extended** zachowuje konkretne samogłoski danego języka,
+  * poprawnie scala ligatury/afrykaty (`tʃ` → `ʧ`, `dʒ` → `ʤ`, `t͡s` → `ts`), zachowuje granice morfemiczne `+` (automatyczne tagowanie *Morphonotactic*), zlicza frekwencję wyekstrahowanych zbitek oraz transparentnie raportuje klastry 4+C (np. `pstrɔŋk` → `pstrV`).
+* Dodano w `web/calculator.html`, `web/js/calc-page.js` i `web/css/styles.css` czystą zakładkę **Extract from IPA Words** (z wyborem pozycji *Initial / Medial / Final*, opcją deduplikacji i zliczania frekwencji, przyciskiem *Sample Words* oraz automatyczną kolumną `Freq` i eksportem `Frequency` / `Source_Words` w CSV/JSON). Zweryfikowano na żywo w przeglądarce (`0` błędów konsoli, `42/42 PASSED`).

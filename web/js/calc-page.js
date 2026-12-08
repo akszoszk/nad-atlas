@@ -17,6 +17,8 @@
     workingSegments: {},
     lastResults: [],
     morphTagsByIndex: {}, // preserves user's manual row-level status choices across re-renders
+    inputMode: "clusters", // "clusters" | "words"
+    extractedMeta: {},     // cluster -> { freq, examples } when populated via IPA Word Extractor
   };
 
   const REVISED_MOA_COLS = [
@@ -332,7 +334,7 @@
 
     container.querySelectorAll("button.ipa-btn").forEach((b) =>
       b.addEventListener("click", () => {
-        const ta = $("#clusters-input");
+        const ta = state.inputMode === "words" ? $("#words-input") : $("#clusters-input");
         const s = ta.selectionStart ?? ta.value.length;
         const e = ta.selectionEnd ?? ta.value.length;
         ta.value = ta.value.slice(0, s) + b.dataset.ipa + ta.value.slice(e);
@@ -386,8 +388,102 @@
       ex = [`${c1}${c2}${v}`, `${c2}${c1}${v}`, `${v}${c2}${c1}`, `${v}${c2}${c1}${v}`, `${c3}${c1}${c2}${v}`];
     }
     state.morphTagsByIndex = {};
+    state.extractedMeta = {};
     $("#clusters-input").value = ex.join("\n");
     runCalculation();
+  }
+
+  function setInputMode(mode) {
+    state.inputMode = mode === "words" ? "words" : "clusters";
+    const isWords = state.inputMode === "words";
+    $("#panel-mode-clusters").style.display = isWords ? "none" : "block";
+    $("#panel-mode-words").style.display = isWords ? "block" : "none";
+    $("#tab-mode-clusters").classList.toggle("active", !isWords);
+    $("#tab-mode-clusters").setAttribute("aria-selected", String(!isWords));
+    $("#tab-mode-words").classList.toggle("active", isWords);
+    $("#tab-mode-words").setAttribute("aria-selected", String(isWords));
+  }
+
+  function loadSampleWords() {
+    const segs = state.workingSegments;
+    const id = state.currentLang ? state.currentLang.id : "";
+    let words;
+    if (id === "uam_eng") {
+      words = ["/ˈklɑːs/", "ˈstɹiːt", "ˈpɹɒbləm", "ˈkɒntɛkst", "ˈstɹɒŋ", "ˈplɑːnt", "ˈkɒm+plɛks", "ˈtʃeɪndʒ"];
+    } else if (id === "uam_pl") {
+      words = ["ˈklasa", "ˈstrɛfa", "ˈprɔstɨ", "ˈpstrɔŋk", "s+trata", "ˈsklɛp", "ˈmɔst", "ˈmɛndra"];
+    } else if (id === "uam_slov") {
+      words = ["ˈklava", "ˈtsraka", "ˈdzvona", "ˈvl̩na", "ˈmost", "ˈranda"];
+    } else {
+      const obs = Object.keys(segs).filter((k) => !segs[k].isVowel && segs[k].son === 0);
+      const son = Object.keys(segs).filter((k) => !segs[k].isVowel && segs[k].son === 1);
+      const vows = Object.keys(segs).filter((k) => segs[k].isVowel);
+      const v = vows.includes("a") ? "a" : vows[0] === "V" ? "a" : vows[0] || "a";
+      const c1 = obs[0] || "p", c2 = son[0] || "l", c3 = obs[1] || "t", c4 = son[1] || "n";
+      words = [`ˈ${c1}${c2}${v}${c3}${v}`, `ˈ${c3}${v}${c4}${c1}`, `ˈ${c1}${v}${c4}${c3}${v}`, `ˈ${c3}${c1}${c2}${v}${c4}`];
+    }
+    $("#words-input").value = words.join("\n");
+    runWordExtraction();
+  }
+
+  function runWordExtraction() {
+    if (!state.currentLang) return;
+    const raw = $("#words-input").value;
+    const reportEl = $("#extract-report");
+    if (!raw.trim()) {
+      reportEl.style.display = "none";
+      return;
+    }
+
+    const res = window.NADEngine.extractClustersFromWords(raw, state.workingSegments, {
+      aliases: state.currentLang.aliases || {},
+      deduplicate: $("#ext-dedup").checked,
+      positions: {
+        initial: $("#ext-pos-init").checked,
+        medial: $("#ext-pos-med").checked,
+        final: $("#ext-pos-fin").checked,
+      },
+    });
+
+    const parts = [];
+    parts.push(
+      `<strong>Extracted ${res.clusters.length}</strong> ${$("#ext-dedup").checked ? "unique " : ""}cluster(s) ` +
+      `from <strong>${res.wordsProcessed}/${res.wordsInput}</strong> IPA words (${res.totalClusterTokens} cluster tokens).`
+    );
+    if (res.longClusters.length) {
+      const uniqLong = Array.from(new Set(res.longClusters.map((x) => x.cluster)));
+      parts.push(
+        `<br><span style="color:var(--amber);"><strong>4+C skipped (${res.longClusters.length}):</strong> ` +
+        `<code>${esc(uniqLong.slice(0, 6).join(", "))}${uniqLong.length > 6 ? "…" : ""}</code> (NAD evaluates 2–3C clusters).</span>`
+      );
+    }
+    if (res.errors.length) {
+      const preview = res.errors.slice(0, 3).map((e) => esc(e.error)).join("; ");
+      parts.push(
+        `<br><span style="color:var(--red);"><strong>Unrecognized (${res.errors.length}):</strong> ${preview}${res.errors.length > 3 ? "…" : ""}</span>`
+      );
+    }
+
+    reportEl.innerHTML = parts.join("");
+    reportEl.classList.toggle("has-warn", res.longClusters.length > 0 || res.errors.length > 0);
+    reportEl.style.display = "block";
+
+    state.extractedMeta = {};
+    res.clusters.forEach((c) => {
+      state.extractedMeta[c.cluster] = { freq: c.freq, examples: c.examples };
+    });
+
+    state.morphTagsByIndex = {};
+    $("#clusters-input").value = res.clusters.map((c) => c.cluster).join("\n");
+    runCalculation();
+
+    if (window.goatcounter && typeof window.goatcounter.count === "function") {
+      window.goatcounter.count({
+        path: `/nad-atlas/event/extract/${state.currentLang.id}/${state.currentScale}`,
+        title: `Extract: ${state.currentLang.name} (${state.currentScale})`,
+        event: true,
+      });
+    }
   }
 
   function renderMorphSummary(results) {
@@ -440,11 +536,13 @@
     const showMorph = $("#opt-morphonotactics").checked;
     const showDetail = $("#opt-detailed-indices").checked;
     const sortByRank = $("#opt-sort-rank").checked;
+    const showFreq = res.some((r) => r.freq !== null && r.freq !== undefined);
 
     // Build dynamic header
     const thead = $("#results-thead");
     thead.innerHTML = `<tr>
       <th>IPA Cluster</th>
+      ${showFreq ? "<th>Freq</th>" : ""}
       ${showMorph ? "<th>(Mor)phonotactic Status</th>" : ""}
       <th>Tokens</th>
       <th>Structure</th>
@@ -517,8 +615,13 @@
              <td class="cond-cell">${esc(formatDetailIndices(r.detail))}</td>`
           : "";
 
+        const freqCell = showFreq
+          ? `<td class="mono-cell" title="${esc(r.sourceWords && r.sourceWords.length ? "From: " + r.sourceWords.join(", ") : "")}">${r.freq ?? "—"}</td>`
+          : "";
+
         return `<tr class="${cls}">
           <td class="ipa-cell">${esc(r.displayCluster || r.input)}</td>
+          ${freqCell}
           ${morphCell}
           <td class="mono-cell">${esc(r.tokens.join(" · ") || "—")}</td>
           <td><strong>${esc(r.cvStructure)}</strong></td>
@@ -562,6 +665,9 @@
       evaluated._rowIdx = idx;
       evaluated.displayCluster = parsed.displayCluster;
       evaluated.morphStatus = parsed.parsedStatus || state.morphTagsByIndex[idx] || "";
+      const meta = state.extractedMeta[parsed.displayCluster] || state.extractedMeta[parsed.clusterForCalc];
+      evaluated.freq = meta ? meta.freq : null;
+      evaluated.sourceWords = meta ? meta.examples : [];
       return evaluated;
     });
 
@@ -618,8 +724,26 @@
         resetWorkingSegments();
         renderKeyboard();
         updateInputHint();
-        if ($("#clusters-input").value.trim()) runCalculation();
+        if (state.inputMode === "words" && $("#words-input").value.trim()) {
+          runWordExtraction();
+        } else if ($("#clusters-input").value.trim()) {
+          runCalculation();
+        }
       });
+    });
+
+    $("#tab-mode-clusters").addEventListener("click", () => setInputMode("clusters"));
+    $("#tab-mode-words").addEventListener("click", () => setInputMode("words"));
+    $("#btn-sample-words").addEventListener("click", loadSampleWords);
+    $("#btn-extract-words").addEventListener("click", runWordExtraction);
+    $("#btn-clear-words").addEventListener("click", () => {
+      $("#words-input").value = "";
+      $("#extract-report").style.display = "none";
+      state.extractedMeta = {};
+      $("#words-input").focus();
+    });
+    $("#clusters-input").addEventListener("input", () => {
+      state.extractedMeta = {};
     });
 
     $("#include-sonority").addEventListener("change", () => {
@@ -666,14 +790,14 @@
     $("#btn-export-csv").addEventListener("click", () => {
       if (!state.lastResults.length) return;
       const head = [
-        "Language", "Glottocode", "Scale", "Cluster", "Morphonotactic_Status", "Tokens", "Structure",
+        "Language", "Glottocode", "Scale", "Cluster", "Frequency", "Source_Words", "Morphonotactic_Status", "Tokens", "Structure",
         "NAD_VC", "NAD_C1C2", "NAD_C2C3", "NAD_CV", "NAD_Product_PrefIndex", "Preferability_Rank",
         "MOA_C1C2", "POA_C1C2", "SO_C1C2", "MOA_CV", "POA_CV", "SO_CV",
         "Preferred", "Condition",
       ];
       const rows = state.lastResults.map((r) => [
         state.currentLang.name, state.currentLang.glottocode || "", state.currentScale,
-        r.displayCluster || r.input, r.morphStatus || "", r.tokens.join(" "), r.cvStructure,
+        r.displayCluster || r.input, r.freq ?? "", (r.sourceWords || []).join("; "), r.morphStatus || "", r.tokens.join(" "), r.cvStructure,
         r.nadVC ?? "", r.nadC1C2 ?? "", r.nadC2C3 ?? "", r.nadCV ?? "",
         r.nadProduct ?? "", r.prefRank ?? "",
         r.detail?.c1c2?.moa ?? "", r.detail?.c1c2?.poa ?? "", r.detail?.c1c2?.so ?? "",

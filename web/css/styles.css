@@ -667,6 +667,62 @@ code {
   cursor: not-allowed;
 }
 
+/* Input Mode Tabs (Clusters vs Extract from IPA Words) */
+.input-mode-tabs {
+  display: inline-flex;
+  gap: 3px;
+  background: var(--surface-warm);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.input-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--charcoal);
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s;
+  white-space: nowrap;
+}
+
+.input-mode-btn:hover { background: rgba(102, 11, 59, 0.08); }
+
+.input-mode-btn.active {
+  background: var(--burgundy);
+  color: #fff;
+}
+
+.extract-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: var(--charcoal);
+}
+
+.extract-report {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--sage-dark);
+  font-size: 0.79rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.extract-report.has-warn {
+  border-left-color: var(--amber);
+  background: var(--amber-bg);
+}
+
 .guide-step-num {
   display: inline-flex;
   align-items: center;

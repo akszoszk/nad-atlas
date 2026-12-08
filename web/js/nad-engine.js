@@ -341,10 +341,293 @@
     return { totalRanks: distinct.length };
   }
 
+  /**
+   * Standard IPA vowel base characters used when extracting clusters from full IPA words
+   * in Basic (Classic) mode where the inventory only has generic "V".
+   */
+  const IPA_VOWEL_CHARS = new Set(
+    "aeiouyæøœɶɑɒʌɔɛɜɞəɘɵɤɯɪʏʊɨʉɐɚɝAEIOUYV".split("")
+  );
+  const COMBINING_RE = /[\u0300-\u036F\u02D0\u02D1\u02B0-\u02FF]/;
+  const TIE_LIGATURE_MAP = [
+    ["t\u0361\u0283", "\u02A7"], // t͡ʃ -> ʧ
+    ["t\u0283", "\u02A7"],       // tʃ -> ʧ
+    ["d\u0361\u0292", "\u02A4"], // d͡ʒ -> ʤ
+    ["d\u0292", "\u02A4"],       // dʒ -> ʤ
+    ["t\u0361s", "\u02A6"],      // t͡s -> ʦ
+    ["d\u0361z", "\u02A3"],      // d͡z -> ʣ
+  ];
+
+  /**
+   * Tokenize a single full IPA word for consonant cluster extraction.
+   * Supports prosodic markers (ˈ ˌ . / [ ]), optional '+' morpheme boundary,
+   * automatic IPA-vowel -> 'V' folding in Basic (generic-V) mode, and common affricate ligatures.
+   */
+  function tokenizeWordForExtraction(rawWord, segments, aliases) {
+    const cleaned = String(rawWord || "")
+      .trim()
+      .replace(/[/[\]ˈˌ.()"'‘’“”|‖,;:!?]/g, "")
+      .replace(/\s+/g, "");
+
+    if (!cleaned) return { ok: false, error: "empty", tokens: [], cleaned: "" };
+
+    const segs = segments || {};
+    const aliasMap = aliases || {};
+    const vowelKeys = Object.keys(segs).filter((k) => segs[k] && segs[k].isVowel);
+    const isGenericVMode = vowelKeys.length === 1 && vowelKeys[0] === "V";
+
+    const allKeys = Array.from(
+      new Set([...Object.keys(segs), ...Object.keys(aliasMap)])
+    ).filter(Boolean).sort((a, b) => b.length - a.length);
+
+    const tokens = [];
+    let pos = 0;
+
+    while (pos < cleaned.length) {
+      const ch = cleaned[pos];
+
+      // Preserve explicit morpheme boundary '+'
+      if (ch === "+") {
+        tokens.push({ isBoundary: true, display: "+" });
+        pos += 1;
+        continue;
+      }
+
+      // Skip standalone length/prosodic marks if left over after a matched segment
+      if (ch === "\u02D0" || ch === "\u02D1") {
+        pos += 1;
+        continue;
+      }
+
+      // 1. Longest-match against language inventory & aliases
+      let matched = null;
+      for (let i = 0; i < allKeys.length; i++) {
+        const key = allKeys[i];
+        if (cleaned.startsWith(key, pos)) {
+          matched = key;
+          break;
+        }
+      }
+
+      // 2. Check affricate ligature / tie-bar normalization if it matches a LONGER span than direct match
+      //    (e.g., prevents 'tʃ' from splitting into 't' + 'ʃ' when 'ʧ' is the language's affricate key)
+      let ligMatched = false;
+      for (let i = 0; i < TIE_LIGATURE_MAP.length; i++) {
+        const [seq, lig] = TIE_LIGATURE_MAP[i];
+        if (cleaned.startsWith(seq, pos) && segs[lig] && (!matched || seq.length > matched.length)) {
+          tokens.push({ symbol: lig, display: lig, seg: segs[lig], isBoundary: false });
+          pos += seq.length;
+          ligMatched = true;
+          break;
+        }
+      }
+      if (ligMatched) continue;
+
+      const nextThree = cleaned.slice(pos, pos + 3);
+      if (nextThree.length === 3 && (nextThree[1] === "\u0361" || nextThree[1] === "\u035C")) {
+        const untied = nextThree[0] + nextThree[2];
+        if (segs[untied] && (!matched || 3 > matched.length)) {
+          tokens.push({ symbol: untied, display: untied, seg: segs[untied], isBoundary: false });
+          pos += 3;
+          continue;
+        }
+      }
+
+      if (matched) {
+        const canonical = aliasMap[matched] || matched;
+        const seg = segs[canonical];
+        if (seg) {
+          tokens.push({ symbol: canonical, display: canonical, seg, isBoundary: false });
+          pos += matched.length;
+          continue;
+        }
+      }
+
+      // 3. ASCII 'g' -> IPA 'ɡ' fallback if unambiguous
+      if (ch === "g" && segs["\u0261"] && !segs["g"]) {
+        tokens.push({ symbol: "\u0261", display: "\u0261", seg: segs["\u0261"], isBoundary: false });
+        pos += 1;
+        continue;
+      }
+
+      // 4. Generic-V folding in Basic (Classic) mode: map any IPA vowel (+ diacritics/length) to 'V'
+      if (isGenericVMode && IPA_VOWEL_CHARS.has(ch)) {
+        let end = pos + 1;
+        while (end < cleaned.length && COMBINING_RE.test(cleaned[end])) {
+          end += 1;
+        }
+        tokens.push({ symbol: "V", display: "V", seg: segs["V"], isBoundary: false });
+        pos = end;
+        continue;
+      }
+
+      // 5. In Extended mode, fallback for IPA vowel with combining diacritic (strip diacritic if base vowel exists)
+      if (!isGenericVMode && IPA_VOWEL_CHARS.has(ch) && segs[ch]) {
+        let end = pos + 1;
+        while (end < cleaned.length && COMBINING_RE.test(cleaned[end])) {
+          end += 1;
+        }
+        tokens.push({ symbol: ch, display: ch, seg: segs[ch], isBoundary: false });
+        pos = end;
+        continue;
+      }
+
+      return {
+        ok: false,
+        error: `unknown symbol "${ch}" in "${rawWord}"`,
+        tokens: [],
+        cleaned,
+      };
+    }
+
+    return { ok: true, error: null, tokens, cleaned };
+  }
+
+  /**
+   * Extract B&B consonant clusters (CCV, CCCV, VCC, VCCC, VCCV, VCCCV) from a list of full IPA words.
+   * Preserves morpheme boundaries ('+'), tracks token frequency & source example words,
+   * and transparently reports 4+C clusters and unrecognized words.
+   */
+  function extractClustersFromWords(rawText, segments, options) {
+    const opts = options || {};
+    const aliases = opts.aliases || {};
+    const deduplicate = opts.deduplicate !== false;
+    const positions = Object.assign({ initial: true, medial: true, final: true }, opts.positions || {});
+
+    const rawWords = String(rawText || "")
+      .split(/[\r\n\t,;]+|\s+/)
+      .map((w) => w.trim())
+      .filter(Boolean);
+
+    const extracted = [];
+    const byCluster = new Map();
+    const longClusters = [];
+    const errors = [];
+    let wordsProcessed = 0;
+    let totalClusterTokens = 0;
+
+    rawWords.forEach((word) => {
+      const tok = tokenizeWordForExtraction(word, segments, aliases);
+      if (!tok.ok) {
+        errors.push({ word, error: tok.error });
+        return;
+      }
+      wordsProcessed += 1;
+
+      // Keep only phonological segments with boundary-before flags
+      const seq = [];
+      let pendingBoundary = false;
+      tok.tokens.forEach((t) => {
+        if (t.isBoundary) {
+          pendingBoundary = true;
+        } else {
+          seq.push({
+            symbol: t.symbol,
+            display: t.display,
+            isVowel: Boolean(t.seg.isVowel),
+            boundaryBefore: pendingBoundary,
+          });
+          pendingBoundary = false;
+        }
+      });
+
+      const n = seq.length;
+      let i = 0;
+      while (i < n) {
+        if (seq[i].isVowel) {
+          i += 1;
+          continue;
+        }
+        let j = i;
+        while (j < n && !seq[j].isVowel) j += 1;
+        const cLen = j - i;
+
+        if (cLen >= 2) {
+          const hasLeftV = i > 0 && seq[i - 1].isVowel;
+          const hasRightV = j < n && seq[j].isVowel;
+          let position = null;
+          if (i === 0 && hasRightV) position = "initial";
+          else if (j === n && hasLeftV) position = "final";
+          else if (hasLeftV && hasRightV) position = "medial";
+
+          if (position && positions[position]) {
+            let str = "";
+            let hasBoundary = false;
+            if (position === "final" || position === "medial") {
+              str += seq[i - 1].display;
+            }
+            for (let k = i; k < j; k++) {
+              if (k > i && seq[k].boundaryBefore) {
+                str += "+";
+                hasBoundary = true;
+              }
+              str += seq[k].display;
+            }
+            if (position === "initial" || position === "medial") {
+              str += seq[j].display;
+            }
+
+            if (cLen > 3) {
+              longClusters.push({ cluster: str, length: cLen, position, word });
+            } else {
+              totalClusterTokens += 1;
+              const struct =
+                (position === "final" || position === "medial" ? "V" : "") +
+                "C".repeat(cLen) +
+                (position === "initial" || position === "medial" ? "V" : "");
+
+              if (deduplicate) {
+                if (!byCluster.has(str)) {
+                  const item = {
+                    cluster: str,
+                    structure: struct,
+                    position,
+                    hasBoundary,
+                    freq: 1,
+                    examples: [word],
+                  };
+                  byCluster.set(str, item);
+                  extracted.push(item);
+                } else {
+                  const item = byCluster.get(str);
+                  item.freq += 1;
+                  if (item.examples.length < 3 && !item.examples.includes(word)) {
+                    item.examples.push(word);
+                  }
+                }
+              } else {
+                extracted.push({
+                  cluster: str,
+                  structure: struct,
+                  position,
+                  hasBoundary,
+                  freq: 1,
+                  examples: [word],
+                });
+              }
+            }
+          }
+        }
+        i = j;
+      }
+    });
+
+    return {
+      wordsInput: rawWords.length,
+      wordsProcessed,
+      totalClusterTokens,
+      clusters: extracted,
+      longClusters,
+      errors,
+    };
+  }
+
   return {
     calcPairNAD,
     calcPairBreakdown,
     tokenizeCluster,
+    tokenizeWordForExtraction,
+    extractClustersFromWords,
     identifyClusterTokens,
     evaluateCluster,
     assignPreferabilityRanks,

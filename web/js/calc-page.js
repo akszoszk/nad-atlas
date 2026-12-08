@@ -630,7 +630,16 @@
       $(sel).addEventListener("change", () => renderResultsTable());
     });
 
-    $("#btn-calculate").addEventListener("click", runCalculation);
+    $("#btn-calculate").addEventListener("click", () => {
+      runCalculation();
+      if (state.currentLang && window.goatcounter && typeof window.goatcounter.count === "function") {
+        window.goatcounter.count({
+          path: `/nad-atlas/event/calc/${state.currentLang.id}/${state.currentScale}`,
+          title: `Calc: ${state.currentLang.name} (${state.currentScale})`,
+          event: true,
+        });
+      }
+    });
     $("#btn-examples").addEventListener("click", loadExamples);
     $("#btn-clear-input").addEventListener("click", () => {
       state.morphTagsByIndex = {};

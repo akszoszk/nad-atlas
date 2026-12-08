@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NAD Atlas Calculator — Net Auditory Distance consonant cluster calculator for 2,186 languages (Basic without vowels & Extended with vowels, optional (mor)phonotactic tagging, preferability index & detailed component indices)." />
+  <title>NAD Calculator — NAD Atlas</title>
+  <link rel="icon" type="image/png" href="img/nad-logo.png" />
+  <link rel="stylesheet" href="css/styles.css?v=3.6" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner wide">
+      <a class="brand-link" href="index.html">
+        <img class="brand-logo" src="img/nad-logo.png" alt="NAD Logo" />
+        <div>
+          <div class="brand-name">NAD Atlas</div>
+          <div class="brand-tag">Net Auditory Distance · AMU Poznań</div>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="calculator.html" class="active">Calculator</a>
+        <a href="map.html">World Map</a>
+        <a href="publications.html">Publications</a>
+        <a href="team.html">Team</a>
+        <a href="about.html">About &amp; Citations</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell wide">
+    <!-- User-Friendly, Self-Explanatory Quick Guide -->
+    <details class="calc-guide">
+      <summary>How to use this calculator — what you can do here</summary>
+      <div class="calc-guide-grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));">
+        <div class="calc-guide-box">
+          <h3><span class="guide-step-num">1</span>Choose Language &amp; Version</h3>
+          <p style="margin:0;">Pick any language from the list (or type to filter). Switch between <strong>Basic NAD</strong> (default, without vowels — uses <code>V</code>) and <strong>Extended NAD</strong> (includes individual vowels &amp; finer POA/MOA).</p>
+        </div>
+        <div class="calc-guide-box">
+          <h3><span class="guide-step-num">2</span>Enter Consonant Clusters</h3>
+          <p style="margin:0;">Type or paste <strong>one cluster per line</strong>, or click sounds in the IPA matrix. Mark where the vowel sits: <code>klV</code> (initial), <code>Vst</code> (final), <code>VndV</code> (medial) — works for 2- and 3-consonant clusters.</p>
+        </div>
+        <div class="calc-guide-box">
+          <h3><span class="guide-step-num">3</span>Analyze &amp; Customize</h3>
+          <p style="margin:0;">Click <strong>Calculate NAD</strong> to see distances and whether each cluster is preferred. Optionally tag clusters as <em>Phonotactic</em>, <em>Morphonotactic</em>, or <em>Both</em>, edit MOA/POA values live, or view <em>Preferability Rank</em>.</p>
+        </div>
+        <div class="calc-guide-box">
+          <h3><span class="guide-step-num">4</span>Export Your Results</h3>
+          <p style="margin:0;">Download the full results table (including ranks, MOA/POA/S/O breakdowns, and morphonotactic tags) as an Excel-ready <strong>CSV</strong> or <strong>JSON</strong> file, or save your customized language matrix.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- Clean Control Bar with Basic (Default, No Vowels) / Extended (With Vowels) Toggle -->
+    <section class="calc-toolbar">
+      <div class="calc-toolbar-grid" style="grid-template-columns:1.35fr 0.9fr 1.25fr auto;">
+        <div>
+          <label class="field-label" for="lang-select">Language (2,186 available)</label>
+          <select id="lang-select" aria-label="Select language">
+            <option value="">Loading languages…</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label" for="lang-filter">Filter language list</label>
+          <input id="lang-filter" class="input" type="text" placeholder="Type name, family, region…" autocomplete="off" />
+        </div>
+
+        <div>
+          <label class="field-label">NAD Version (Toggle)</label>
+          <div class="scale-toggle" role="group" aria-label="NAD version toggle">
+            <button type="button" id="btn-scale-classic" class="scale-toggle-btn active" data-scale="classic" title="Classic NAD (2014): 5×5 scale without vowels (uses generic V)">Basic (no vowels, V)</button>
+            <button type="button" id="btn-scale-revised" class="scale-toggle-btn" data-scale="revised" title="Revised NAD (2019+): 17×9 scale with individual vowels">Extended (with vowels)</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Sonority</label>
+          <label class="checkbox-label" style="padding:8px 0;">
+            <input type="checkbox" id="include-sonority" checked />
+            Include S/O (+1)
+          </label>
+        </div>
+      </div>
+
+      <!-- Optional Research Analysis Modules -->
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:18px;align-items:center;">
+        <label class="checkbox-label" style="font-size:0.84rem;">
+          <input type="checkbox" id="opt-morphonotactics" />
+          Tag <strong>(Mor)phonotactic status</strong> (Phonotactic / Morphonotactic / Both)
+        </label>
+        <label class="checkbox-label" style="font-size:0.84rem;">
+          <input type="checkbox" id="opt-detailed-indices" />
+          Show <strong>Preferability Rank &amp; detailed MOA / POA / S/O indices</strong>
+        </label>
+        <label class="checkbox-label" style="font-size:0.84rem;">
+          <input type="checkbox" id="opt-sort-rank" />
+          Sort by <strong>Preferability Index (NAD Product ↓)</strong>
+        </label>
+      </div>
+
+      <!-- Quiet 1-line Provenance Strip -->
+      <div class="prov-inline">
+        <div>
+          <span id="prov-badge" class="badge badge-uam">UAM Curated</span>
+          <strong id="prov-name" style="color:var(--burgundy-dark);margin-left:6px;">Loading…</strong>
+          <span id="prov-meta" style="margin-left:8px;"></span>
+        </div>
+        <div id="prov-cite" style="max-width:560px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Cluster Input + IPA Matrix -->
+    <section class="workspace-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Clusters</h2>
+          <button id="btn-examples" class="btn btn-sm" type="button">Examples</button>
+        </div>
+        <textarea id="clusters-input" class="cluster-textarea" spellcheck="false" placeholder="One cluster per line, e.g.&#10;klV&#10;Vst&#10;VndV&#10;stɹV"></textarea>
+        <div class="help-hint" id="input-hint">
+          One cluster per line. Mark vowel(s): <code>CCV</code>, <code>VCC</code>, <code>VCCV</code>, <code>CCCV</code>, <code>VCCC</code>, <code>VCCCV</code>.
+        </div>
+        <div class="btn-row">
+          <button id="btn-calculate" class="btn btn-primary" type="button">Calculate NAD</button>
+          <button id="btn-clear-input" class="btn" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="keyboard-title">IPA Matrix (MOA × POA)</h2>
+          <div class="btn-row" style="margin:0;">
+            <button id="btn-reset-values" class="btn btn-sm" type="button">Reset MOA/POA</button>
+            <button id="btn-export-profile" class="btn btn-sm" type="button">Export JSON</button>
+          </div>
+        </div>
+        <div id="keyboard-container" class="matrix-scroll">
+          <div style="padding:20px;color:var(--muted);">Loading phoneme inventory…</div>
+        </div>
+        <div class="help-hint">Click any IPA symbol to insert it. Edit MOA (top row) or POA (right column) values inline.</div>
+      </div>
+    </section>
+
+    <!-- Results Table -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Results &amp; Preferability Index</h2>
+        <div class="btn-row" style="margin:0;">
+          <button id="btn-export-csv" class="btn btn-sm" type="button">Export CSV</button>
+          <button id="btn-export-json" class="btn btn-sm" type="button">Export JSON</button>
+          <button id="btn-clear-results" class="btn btn-sm" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div id="results-summary" class="results-summary"></div>
+      <div id="morph-summary" class="results-summary" style="display:none;"></div>
+
+      <div class="results-table-wrap">
+        <table class="results-table">
+          <thead id="results-thead"></thead>
+          <tbody id="results-tbody">
+            <tr>
+              <td colspan="13" style="text-align:center;color:var(--muted);padding:24px;">
+                Enter clusters on the left (or click <strong>Examples</strong>) and press <strong>Calculate NAD</strong>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner" style="max-width:1400px;">
+      <div><strong>NAD Atlas</strong> · Developed by <a href="https://akszoszk.github.io/" target="_blank" rel="noopener"><strong>akszoszk</strong></a> (<a href="https://www.researchgate.net/profile/Alona-Kononenko-Szoszkiewicz" target="_blank" rel="noopener">Alona Kononenko-Szoszkiewicz</a>) · AMU Poznań</div>
+      <div><a href="about.html">Credits &amp; Citations</a> · <a href="https://phoible.org/" target="_blank" rel="noopener">PHOIBLE 2.0</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>) · <a href="https://glottolog.org/" target="_blank" rel="noopener">Glottolog</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</div>
+    </div>
+  </footer>
+
+  <script src="js/nad-engine.js?v=3.5"></script>
+  <script src="js/calc-page.js?v=3.5"></script>
+</body>
+</html>

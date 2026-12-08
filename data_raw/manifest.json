@@ -1,0 +1,26 @@
+{
+  "fetched_at_utc": "2026-12-08T08:06:33.194479+00:00",
+  "license_note": "PHOIBLE 2.0 (Moran & McCloy 2019) is licensed under CC BY-SA 3.0; Glottolog under CC BY 4.0.",
+  "files": {
+    "phoible.csv.zip": {
+      "url": "https://raw.githubusercontent.com/phoible/dev/master/data/phoible.csv.zip",
+      "bytes": 1349975,
+      "sha256": "9f20e26d0e77a9a3905decf0b5d84ae864ae20e508aaa28a328f93be6873d143"
+    },
+    "InventoryID-Bibtex.csv": {
+      "url": "https://raw.githubusercontent.com/phoible/dev/master/mappings/InventoryID-Bibtex.csv",
+      "bytes": 83290,
+      "sha256": "8a218ea282e7c913ecde972ac6c8656966f584e8e751ad6c5b2dd6b007f440fe"
+    },
+    "cldf_languages.csv": {
+      "url": "https://raw.githubusercontent.com/cldf-datasets/phoible/master/cldf/languages.csv",
+      "bytes": 171524,
+      "sha256": "aef5e1763528141ad10b47d367d63a3a86e9a7a9870695f5740957f414499b67"
+    },
+    "phoible_sources.bib": {
+      "url": "https://raw.githubusercontent.com/cldf-datasets/phoible/master/cldf/sources.bib",
+      "bytes": 1527203,
+      "sha256": "321bdcd1e32a14fb48543110c71e9aced9761226f24cc65d76e2686c37d76088"
+    }
+  }
+}

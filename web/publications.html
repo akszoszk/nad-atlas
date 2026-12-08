@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Publications — NAD Atlas</title>
+  <link rel="icon" type="image/png" href="img/nad-logo.png" />
+  <link rel="stylesheet" href="css/styles.css?v=3.6" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand-link" href="index.html">
+        <img class="brand-logo" src="img/nad-logo.png" alt="NAD Logo" />
+        <div>
+          <div class="brand-name">NAD Atlas</div>
+          <div class="brand-tag">Net Auditory Distance · AMU Poznań</div>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="map.html">World Map</a>
+        <a href="publications.html" class="active">Publications</a>
+        <a href="team.html">Team</a>
+        <a href="about.html">About &amp; Citations</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <div class="section-header" style="max-width:none;">
+      <h1 style="font-family:var(--font-serif);font-size:1.85rem;color:var(--burgundy-dark);margin:0 0 8px 0;">
+        Publications on (Mor)phonotactics &amp; NAD
+      </h1>
+      <p>
+        Selected research papers, monographs, and proceedings by the AMU Poznań &amp; University of Vienna network.
+        Click any entry to read its abstract and open the full PDF or journal link.
+      </p>
+    </div>
+
+    <div class="pub-filters" style="grid-template-columns:2fr 200px;margin-bottom:18px;">
+      <input id="pub-search" class="input" type="text" placeholder="Search by author, language (Polish, Ukrainian, German, Croatian…), or keyword…" />
+      <select id="pub-year"><option value="">All years</option></select>
+    </div>
+
+    <div id="pub-count" style="font-size:0.83rem;color:var(--muted);margin-bottom:12px;"></div>
+    <div id="publications-list"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>NAD Atlas</strong> · Developed by <a href="https://akszoszk.github.io/" target="_blank" rel="noopener"><strong>akszoszk</strong></a> (<a href="https://www.researchgate.net/profile/Alona-Kononenko-Szoszkiewicz" target="_blank" rel="noopener">Alona Kononenko-Szoszkiewicz</a>) · AMU Poznań</div>
+      <div><a href="about.html">Credits &amp; Citations</a> · <a href="https://phoible.org/" target="_blank" rel="noopener">PHOIBLE 2.0</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>) · <a href="https://glottolog.org/" target="_blank" rel="noopener">Glottolog</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</div>
+    </div>
+  </footer>
+
+  <script src="data/publications.js?v=3.5"></script>
+  <script>
+    (function () {
+      const pubs = window.__NAD_PUBLICATIONS__ || [];
+      const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      const yrSel = document.getElementById("pub-year");
+      const searchEl = document.getElementById("pub-search");
+      const listEl = document.getElementById("publications-list");
+      const countEl = document.getElementById("pub-count");
+
+      Array.from(new Set(pubs.map((p) => p.year).filter(Boolean))).sort((a, b) => b - a).forEach((y) => {
+        yrSel.innerHTML += `<option value="${y}">${y}</option>`;
+      });
+
+      function render() {
+        const q = searchEl.value.trim().toLowerCase();
+        const yr = yrSel.value;
+        const filtered = pubs.filter((p) => (!yr || String(p.year) === yr) && (!q || p.title.toLowerCase().includes(q) || (p.abstract || "").toLowerCase().includes(q)));
+        countEl.textContent = `Showing ${filtered.length} of ${pubs.length} publications`;
+        listEl.innerHTML = filtered.length
+          ? filtered.map((p) => `<details class="pub-item">
+              <summary><span>${esc(p.title)}</span>${p.year ? `<span class="pub-year-pill">${p.year}</span>` : ""}</summary>
+              <div class="pub-abstract">
+                <p style="margin:0;">${p.abstract ? esc(p.abstract) : "<em>Abstract not provided.</em>"}</p>
+                ${p.url ? `<a style="display:inline-block;margin-top:10px;font-weight:600;" href="${esc(p.url)}" target="_blank" rel="noopener">Open publication / PDF →</a>` : ""}
+              </div>
+            </details>`).join("")
+          : '<p style="color:var(--muted);">No publications match your search.</p>';
+      }
+
+      searchEl.addEventListener("input", render);
+      yrSel.addEventListener("change", render);
+      render();
+    })();
+  </script>
+</body>
+</html>

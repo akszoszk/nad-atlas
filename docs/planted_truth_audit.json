@@ -1,0 +1,20 @@
+{
+  "poli1260": {
+    "uam_reference": "uam_pl",
+    "phoible_inventory": "pa950d",
+    "overlap_phonemes": 19,
+    "son_exact": "19/19",
+    "moa_exact": "19/19",
+    "poa_exact": "19/19",
+    "differences": []
+  },
+  "stan1293": {
+    "uam_reference": "uam_eng",
+    "phoible_inventory": "p28175",
+    "overlap_phonemes": 24,
+    "son_exact": "24/24",
+    "moa_exact": "24/24",
+    "poa_exact": "24/24",
+    "differences": []
+  }
+}

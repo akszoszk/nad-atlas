@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+title: "NAD Atlas: Global Net Auditory Distance Phonotactic Calculator & World Language Map"
+message: "If you use NAD Atlas in your research, please cite this software alongside the foundational Beats-and-Binding NAD literature, PHOIBLE 2.0, Glottolog 5.3, AccStack, and BootLoops."
+type: software
+authors:
+  - family-names: "Kononenko-Szoszkiewicz"
+    given-names: "Alona"
+    orcid: "https://orcid.org/0000-0003-4627-4667"
+    affiliation: "Adam Mickiewicz University, Poznań"
+  - family-names: "Dziubalska-Kołaczyk"
+    given-names: "Katarzyna"
+    affiliation: "Adam Mickiewicz University, Poznań"
+  - family-names: "Pietrala"
+    given-names: "Dawid"
+    affiliation: "Adam Mickiewicz University, Poznań"
+  - family-names: "Aperliński"
+    given-names: "Grzegorz"
+    affiliation: "Adam Mickiewicz University, Poznań"
+  - family-names: "Krynicki"
+    given-names: "Grzegorz"
+    affiliation: "Adam Mickiewicz University, Poznań"
+repository-code: "https://github.com/akszoszk/nad-atlas"
+url: "https://akszoszk.github.io/nad-atlas/"
+keywords:
+  - phonotactics
+  - morphonotactics
+  - net-auditory-distance
+  - beats-and-binding-phonology
+  - phoible
+  - glottolog
+  - accstack
+  - bootloops
+  - linguistics
+date-released: "2026-12-08"

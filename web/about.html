@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Origins, credits to the original AMU NAD Phonotactic Calculator (v1), Beats-and-Binding NAD & AccStack methodology, and key academic citations." />
+  <title>About, Credits &amp; Citations — NAD Atlas</title>
+  <link rel="icon" type="image/png" href="img/nad-logo.png" />
+  <link rel="stylesheet" href="css/styles.css?v=3.6" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand-link" href="index.html">
+        <img class="brand-logo" src="img/nad-logo.png" alt="NAD Logo" />
+        <div>
+          <div class="brand-name">NAD Atlas</div>
+          <div class="brand-tag">Net Auditory Distance · AMU Poznań</div>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="map.html">World Map</a>
+        <a href="publications.html">Publications</a>
+        <a href="team.html">Team</a>
+        <a href="about.html" class="active">About &amp; Citations</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- Origins & Credits to Version 1 -->
+    <section class="section" style="padding-top:0;" id="credits">
+      <div class="section-header">
+        <span class="eyebrow">Origins &amp; Attribution</span>
+        <h1 style="font-family:var(--font-serif);font-size:1.95rem;color:var(--burgundy-dark);margin:0 0 10px 0;">
+          Credits to the First NAD Calculator &amp; Methodology
+        </h1>
+        <p>
+          NAD Atlas builds directly upon the theoretical framework and pioneering online calculator created at the
+          Faculty of English, Adam Mickiewicz University in Poznań.
+        </p>
+      </div>
+
+            <div class="credits-box" style="border-left-color:var(--sage);margin-bottom:18px;">
+        <p style="margin:0;">
+          <strong>NAD Atlas (v2 Multilingual Expansion &amp; World Map)</strong> is Developed by <a href="https://akszoszk.github.io/" target="_blank" rel="noopener"><strong>akszoszk</strong></a> (<a href="https://www.researchgate.net/profile/Alona-Kononenko-Szoszkiewicz" target="_blank" rel="noopener">Alona Kononenko-Szoszkiewicz</a>) ·
+          Faculty of English, Adam Mickiewicz University in Poznań.
+        </p>
+      </div>
+
+      <div class="credits-box">
+        <p style="margin-top:0;">
+          The <strong>Net Auditory Distance (NAD)</strong> principle of consonant cluster well-formedness was formulated by
+          <strong>Prof. Katarzyna Dziubalska-Kołaczyk</strong> within <em>Beats-and-Binding (B&amp;B) Phonology</em>
+          (2002, 2009, 2014, 2019), and developed alongside <strong>(Mor)phonotactics</strong>
+          (Wolfgang U. Dressler &amp; Katarzyna Dziubalska-Kołaczyk, 2006).
+        </p>
+        <p>
+          The original online <strong>NAD Phonotactic Calculator (v1)</strong> was authored, programmed, and maintained at AMU Poznań by:
+        </p>
+        <div class="credits-authors">
+          <span class="author-pill">Katarzyna Dziubalska-Kołaczyk</span>
+          <span class="author-pill">Dawid Pietrala</span>
+          <span class="author-pill">Grzegorz Aperliński</span>
+          <span class="author-pill">Grzegorz Krynicki</span>
+        </div>
+        <p style="margin-bottom:0;font-size:0.89rem;color:var(--muted);">
+          Original open-source repository:
+          <a href="https://github.com/apiejh/kalkulator_NAD" target="_blank" rel="noopener">github.com/apiejh/kalkulator_NAD</a>
+          · Morphonotactics research portal:
+          <a href="https://alokon1.web.amu.edu.pl/" target="_blank" rel="noopener">alokon1.web.amu.edu.pl</a>
+          (coordinated by Dr. Alona Kononenko-Szoszkiewicz and the AMU–Vienna research network).
+          All core mathematical calculations in NAD Atlas preserve <strong>exact 100% parity (42/42 automated tests)</strong> with v1.
+        </p>
+      </div>
+    </section>
+
+    <!-- Methodology: NAD + AccStack -->
+    <section class="section" id="methodology">
+      <div class="section-header">
+        <h2>Methodology: Beats-and-Binding NAD &amp; the AccStack Protocol</h2>
+        <p>
+          Exact phonetic distance formulas across word positions, paired with an auditable, open-provenance multilingual pipeline.
+        </p>
+      </div>
+
+      <div class="two-col">
+        <article class="editorial-card accent-burgundy">
+          <h3>1. Net Auditory Distance (Dziubalska-Kołaczyk)</h3>
+          <p>
+            Within <em>Beats-and-Binding (B&amp;B) Phonology</em> (Dziubalska-Kołaczyk 2014, 2019), NAD computes the
+            auditory contrast between two adjacent segments using absolute differences in Manner of Articulation
+            (<strong>MOA</strong>), Place of Articulation (<strong>POA</strong>), and the
+            <strong>Sonorant/Obstruent (S/O)</strong> distinction:
+          </p>
+          <div class="formula-strip">
+            NAD(C1, C2) = |MOA1 − MOA2| + |POA1 − POA2| + S/O<br />
+            NAD(C, V)   = |MOA_C − MOA_V| + S/O &nbsp;&nbsp;(Classic NAD, generic V)<br />
+            NAD(C, V)   = |MOA_C − MOA_V| + |POA_C − POA_V| + S/O &nbsp;&nbsp;(Revised NAD, vowel-specific)
+          </div>
+          <p style="font-size:0.86rem;color:var(--muted);">
+            where <code>S/O = 1</code> when one segment is an obstruent and the other is a sonorant (and <code>0</code> when both belong to the same major class).
+          </p>
+          <ul class="clean-list">
+            <li><strong>Classic NAD (2014):</strong> 5-pt MOA × 5-pt POA with a single generic vowel <code>V</code> (POA is not computed for generic <code>V</code>).</li>
+            <li><strong>Revised NAD (2019+):</strong> Fine-grained <strong>17-pt MOA</strong> (voiceless/voiced obstruents, sonorants, 5 vowel levels) × <strong>9-pt POA</strong> including individual language-specific vowels.</li>
+            <li><strong>Six B&amp;B positions:</strong> initial (<code>CCV</code>, <code>CCCV</code>), medial (<code>VCCV</code>, <code>VCCCV</code>), and final (<code>VCC</code>, <code>VCCC</code>).</li>
+          </ul>
+        </article>
+
+        <article class="editorial-card accent-sage">
+          <h3>2. AccStack / BootLoops Provenance Protocol</h3>
+          <p>
+            Inspired by <strong>BootLoops</strong> and <strong>AccStack</strong> (Schwartz, Ryan, Gordon, Pater &amp; Hyman, 2026),
+            NAD Atlas scales from 11 manually curated UAM profiles to <strong>2,186 world languages</strong> using transparent,
+            verifiable computational discipline:
+          </p>
+          <ul class="clean-list">
+            <li><strong>Open primary inventories:</strong> 2,175 languages from <strong>PHOIBLE 2.0</strong> (37 distinctive features per phoneme) geolocated via <strong>Glottolog</strong>.</li>
+            <li><strong>Deterministic feature mapping:</strong> Every MOA/POA value is derived by auditable rules — never guessed or hallucinated.</li>
+            <li><strong>Planted-truth validation:</strong> Audited against manually curated UAM <code>eng-new</code> and <code>pl-new</code> tables with <strong>100% agreement (43/43 overlapping phonemes across SON, MOA, and POA)</strong>.</li>
+            <li><strong>Explicit provenance tiers:</strong> Every language is clearly marked as <em>UAM Curated Reference</em> or <em>PHOIBLE 2.0 Auto-Mapped</em> with primary grammar citations and live editable MOA/POA tables.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="editorial-card" style="margin-top:20px;">
+        <h3>3. Well-Formedness Conditions by Word Position (Dziubalska-Kołaczyk 2014)</h3>
+        <p style="font-size:0.89rem;color:var(--muted);">
+          A consonant cluster is <strong>preferred (unmarked)</strong> if its internal and boundary NAD values satisfy the positional inequality below:
+        </p>
+        <div class="results-table-wrap">
+          <table class="method-table">
+            <thead>
+              <tr>
+                <th>Position</th>
+                <th>Structure</th>
+                <th>Well-Formedness Condition (Preferred = Yes)</th>
+                <th>NAD Product</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Initial Double</td><td><code>CCV</code></td><td><code>NAD(C1, C2) ≥ NAD(C2, V)</code></td><td><code>NAD(C1,C2) − NAD(C2,V)</code></td></tr>
+              <tr><td>Final Double</td><td><code>VCC</code></td><td><code>NAD(C1, C2) ≥ NAD(V, C1)</code></td><td><code>NAD(C1,C2) − NAD(V,C1)</code></td></tr>
+              <tr><td>Medial Double</td><td><code>VCCV</code></td><td><code>NAD(V, C1) ≥ NAD(C1, C2) &lt; NAD(C2, V)</code> &amp; <code>NAD(C1, C2) &gt; 0</code></td><td><code>((VC − C1C2) + (CV − C1C2)) / 2</code></td></tr>
+              <tr><td>Initial Triple</td><td><code>CCCV</code></td><td><code>NAD(C1, C2) &lt; NAD(C2, C3) ≥ NAD(C3, V)</code></td><td><code>((C2C3 − C1C2) + (C2C3 − CV)) / 2</code></td></tr>
+              <tr><td>Final Triple</td><td><code>VCCC</code></td><td><code>NAD(V, C1) ≤ NAD(C1, C2) &gt; NAD(C2, C3)</code></td><td><code>((C1C2 − VC) + (C1C2 − C2C3)) / 2</code></td></tr>
+              <tr><td>Medial Triple</td><td><code>VCCCV</code></td><td><code>NAD(V, C1) ≥ NAD(C1, C2)</code> &amp; <code>NAD(C2, C3) &lt; NAD(C3, V)</code></td><td><em>not defined (—)</em></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Key Citations -->
+    <section class="section" id="citations">
+      <div class="section-header">
+        <h2>Key Citations</h2>
+        <p>
+          When using NAD Atlas in academic research, please cite the foundational NAD literature alongside the
+          open-access phonological databases that power the multilingual catalog.
+        </p>
+      </div>
+
+      <ul class="citation-list">
+        <li>
+          <span class="cite-tag nad">NAD Atlas (v2)</span>
+          Kononenko-Szoszkiewicz, Alona, Katarzyna Dziubalska-Kołaczyk, Dawid Pietrala, Grzegorz Aperliński, and Grzegorz Krynicki. 2026.
+          <em>NAD Atlas: Global Net Auditory Distance Phonotactic Calculator &amp; World Language Map.</em>
+          Adam Mickiewicz University, Poznań. Available online at
+          <a href="https://akszoszk.github.io/nad-atlas/" target="_blank" rel="noopener">https://akszoszk.github.io/nad-atlas/</a>
+          · Source code: <a href="https://github.com/akszoszk/nad-atlas" target="_blank" rel="noopener">github.com/akszoszk/nad-atlas</a>
+        </li>
+        <li>
+          <span class="cite-tag nad">NAD Theory</span>
+          Dziubalska-Kołaczyk, Katarzyna. 2014. “Explaining phonotactics using NAD.”
+          <em>Language Sciences</em> 46: 6–17.
+          <a href="https://doi.org/10.1016/j.langsci.2014.06.003" target="_blank" rel="noopener">doi:10.1016/j.langsci.2014.06.003</a>
+        </li>
+        <li>
+          <span class="cite-tag nad">NAD Calculator v1</span>
+          Dziubalska-Kołaczyk, Katarzyna, Dawid Pietrala, and Grzegorz Aperliński. 2014.
+          <em>The NAD Phonotactic Calculator – an online tool to calculate cluster preference in English, Polish and other languages.</em>
+          Faculty of English, Adam Mickiewicz University, Poznań.
+        </li>
+        <li>
+          <span class="cite-tag nad">Revised NAD</span>
+          Dziubalska-Kołaczyk, Katarzyna. 2019. “On the structure, survival and change of consonant clusters.”
+          <em>Folia Linguistica Historica</em> 40(1) / <em>Folia Linguistica</em> 53: 107–127.
+          <a href="https://doi.org/10.1515/flih-2019-0006" target="_blank" rel="noopener">doi:10.1515/flih-2019-0006</a>
+        </li>
+        <li>
+          <span class="cite-tag nad">Morphonotactics</span>
+          Dressler, Wolfgang U., and Katarzyna Dziubalska-Kołaczyk. 2006. “Proposing morphonotactics.”
+          <em>Italian Journal of Linguistics</em> 18(2): 249–266.
+        </li>
+        <li>
+          <span class="cite-tag data">PHOIBLE 2.0</span>
+          Moran, Steven, and Daniel McCloy (eds.). 2019. <em>PHOIBLE 2.0.</em>
+          Jena: Max Planck Institute for the Science of Human History.
+          Available online at <a href="https://phoible.org/" target="_blank" rel="noopener">https://phoible.org</a>
+          (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>).
+          <em>Note: When citing a specific language inventory from the PHOIBLE tier, please also cite the primary source grammar displayed in the calculator's provenance bar.</em>
+        </li>
+        <li>
+          <span class="cite-tag data">Glottolog</span>
+          Hammarström, Harald, Robert Forkel, Martin Haspelmath, and Sebastian Bank. 2026. <em>Glottolog 5.3.</em>
+          Leipzig: Max Planck Institute for Evolutionary Anthropology.
+          Available online at <a href="https://glottolog.org/" target="_blank" rel="noopener">https://glottolog.org</a>
+          (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).
+        </li>
+        <li>
+          <span class="cite-tag method">AccStack</span>
+          Schwartz, Matthew D., Kevin M. Ryan, Matthew K. Gordon, Joe Pater, and Larry M. Hyman. 2026.
+          “AccStack: An agentically compiled catalog of word stress and tone, with sources.”
+          Available at <a href="https://accstack.org/" target="_blank" rel="noopener">https://accstack.org/</a>
+          (Catalog: <em>AccStack: Agentically Compiled Catalog of Stress and Tone</em>, <a href="https://accstack.org/catalog/" target="_blank" rel="noopener">https://accstack.org/catalog/</a> — include the catalog footer release date when citing catalog data).
+        </li>
+        <li>
+          <span class="cite-tag method">BootLoops</span>
+          Schwartz, Matthew D. 2026. “BootLoops: an LLM-driven toolkit for exact quantitative science.”
+          arXiv preprint <a href="https://arxiv.org/abs/2610.02286" target="_blank" rel="noopener">arXiv:2610.02286</a> ·
+          Software: <a href="https://bootloops.ai/" target="_blank" rel="noopener">https://bootloops.ai/</a> ·
+          GitHub: <a href="https://github.com/BootLoops-ai/bootloops" target="_blank" rel="noopener">github.com/BootLoops-ai/bootloops</a>
+        </li>
+        <li>
+          <span class="cite-tag data">Map Geometry</span>
+          Natural Earth. <em>1:110m Cultural Vectors (Admin 0 – Countries).</em> Public Domain ·
+          <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">naturalearthdata.com</a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>NAD Atlas</strong> · Developed by <a href="https://akszoszk.github.io/" target="_blank" rel="noopener"><strong>akszoszk</strong></a> (<a href="https://www.researchgate.net/profile/Alona-Kononenko-Szoszkiewicz" target="_blank" rel="noopener">Alona Kononenko-Szoszkiewicz</a>) · AMU Poznań</div>
+      <div><a href="about.html">Credits &amp; Citations</a> · <a href="https://phoible.org/" target="_blank" rel="noopener">PHOIBLE 2.0</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>) · <a href="https://glottolog.org/" target="_blank" rel="noopener">Glottolog</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</div>
+    </div>
+  </footer>
+</body>
+</html>

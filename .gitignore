@@ -1,0 +1,15 @@
+# Local packaging / legacy FTP deployment helpers (not needed for GitHub Pages)
+NAD_Atlas_upload.zip
+deploy_to_amu_ftp.bat
+scripts/deploy_ftp.py
+scripts/deploy_ftp_gui.py
+docs/DEPLOYMENT_AMU.md
+Otworz_NAD_Atlas.url
+otworz_w_chrome.bat
+otworz_kalkulator.html
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

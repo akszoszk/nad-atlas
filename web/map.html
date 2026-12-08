@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive World Map of 2,181 geolocated languages in NAD Atlas — search by language, explore regional concentration across 6 Glottolog macroareas, and launch any language directly in the NAD Calculator." />
+  <title>World Map — NAD Atlas</title>
+  <link rel="icon" type="image/png" href="img/nad-logo.png" />
+  <link rel="stylesheet" href="css/styles.css?v=3.6" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner wide">
+      <a class="brand-link" href="index.html">
+        <img class="brand-logo" src="img/nad-logo.png" alt="NAD Logo" />
+        <div>
+          <div class="brand-name">NAD Atlas</div>
+          <div class="brand-tag">Net Auditory Distance · AMU Poznań</div>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="map.html" class="active">World Map</a>
+        <a href="publications.html">Publications</a>
+        <a href="team.html">Team</a>
+        <a href="about.html">About &amp; Citations</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell wide">
+    <div class="section-header" style="max-width:none;margin-bottom:18px;">
+      <h1 style="font-family:var(--font-serif);font-size:1.75rem;color:var(--burgundy-dark);margin:0 0 6px 0;">
+        Interactive World Language Map
+      </h1>
+      <p style="margin:0;color:var(--muted);font-size:0.94rem;">
+        Explore all <strong>2,181 geolocated languages</strong> by world region, concentration density, or language family.
+        Click any marker on the map to inspect its source inventory and open it directly in the NAD Calculator.
+      </p>
+    </div>
+
+    <div class="map-layout">
+      <!-- Left Sidebar: Search, Display Mode, Regional Division -->
+      <aside class="map-sidebar">
+        <div class="search-wrap" style="margin-bottom:14px;">
+          <label class="field-label" for="map-search">Search language</label>
+          <input id="map-search" class="input" type="text" placeholder="e.g. Polish, Italian, Swahili, ital1282…" autocomplete="off" />
+          <div id="map-search-results" class="dropdown-results"></div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label class="field-label">Map View Mode</label>
+          <div class="mode-pills">
+            <button type="button" class="mode-pill active" data-mode="points">By Region</button>
+            <button type="button" class="mode-pill" data-mode="density">Concentration</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label class="field-label" for="map-tier">Provenance Tier</label>
+          <select id="map-tier">
+            <option value="">All languages (2,181 mapped)</option>
+            <option value="uam_curated">UAM Curated Reference only</option>
+            <option value="phoible_auto">PHOIBLE 2.0 Auto-Mapped</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label class="field-label" for="map-family">Language Family</label>
+          <select id="map-family">
+            <option value="">All language families</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label">Division by World Region (Glottolog)</label>
+          <div id="region-bars" class="region-bars"></div>
+        </div>
+      </aside>
+
+      <!-- Right Stage: Interactive Map Canvas + Selected Language Bar -->
+      <section class="map-stage-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:0.83rem;color:var(--muted);">
+          <span id="map-visible-count">Loading 2,181 geolocated languages…</span>
+          <span>
+            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#660b3b;border:1.5px solid #fff;box-shadow:0 0 0 1px #660b3b;vertical-align:-1px;margin-right:4px;"></span>
+            UAM Curated &nbsp;·&nbsp; Scroll to zoom, drag to pan
+          </span>
+        </div>
+
+        <div class="map-viewport">
+          <canvas id="world-map-canvas" class="map-canvas"></canvas>
+          <div class="map-zoom-controls">
+            <button type="button" class="map-zoom-btn" id="zoom-in" title="Zoom in">+</button>
+            <button type="button" class="map-zoom-btn" id="zoom-out" title="Zoom out">−</button>
+            <button type="button" class="map-zoom-btn" id="zoom-reset" title="Reset view" style="font-size:0.75rem;">⟳</button>
+          </div>
+          <div id="map-tooltip" class="map-tooltip"></div>
+        </div>
+
+        <!-- Selected Language Action Card -->
+        <div id="selected-lang-card" class="selected-lang-card" style="display:none;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong id="sel-name" style="font-family:var(--font-serif);font-size:1.08rem;color:var(--burgundy-dark);"></strong>
+              <span id="sel-badge" class="badge"></span>
+            </div>
+            <div id="sel-meta" style="font-size:0.83rem;color:var(--muted);margin-top:3px;"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a id="sel-open-glotto" class="btn" href="#" target="_blank" rel="noopener">Glottolog ↗</a>
+            <a id="sel-open-calc" class="btn btn-primary" href="calculator.html">Open in NAD Calculator →</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner" style="max-width:1400px;">
+      <div><strong>NAD Atlas</strong> · Developed by <a href="https://akszoszk.github.io/" target="_blank" rel="noopener"><strong>akszoszk</strong></a> (<a href="https://www.researchgate.net/profile/Alona-Kononenko-Szoszkiewicz" target="_blank" rel="noopener">Alona Kononenko-Szoszkiewicz</a>) · AMU Poznań</div>
+      <div><a href="about.html">Credits &amp; Citations</a> · <a href="https://phoible.org/" target="_blank" rel="noopener">PHOIBLE 2.0</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>) · <a href="https://glottolog.org/" target="_blank" rel="noopener">Glottolog</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) · <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (Public Domain)</div>
+    </div>
+  </footer>
+
+  <script src="js/map-renderer.js?v=3.5"></script>
+  <script>
+    (async function () {
+      const { countries, catalog } = await window.NADMapKit.ensureCatalogAndLand();
+      const canvas = document.getElementById("world-map-canvas");
+      const tooltip = document.getElementById("map-tooltip");
+      const visibleCount = document.getElementById("map-visible-count");
+      const selCard = document.getElementById("selected-lang-card");
+
+      const map = new window.NADMapKit.NADWorldMap(canvas, {
+        interactive: true,
+        theme: "cartographic",
+        onHover(lang, mx, my) {
+          if (!lang) {
+            tooltip.style.display = "none";
+            return;
+          }
+          tooltip.innerHTML =
+            `<strong>${lang.name}</strong><br>` +
+            `${lang.family} · ${lang.macroarea}<br>` +
+            `${lang.consonants}C / ${lang.vowels}V · ${lang.tier === "uam_curated" ? "UAM Curated" : lang.sourceDb}`;
+          tooltip.style.left = Math.min(mx + 14, canvas.clientWidth - 220) + "px";
+          tooltip.style.top = Math.max(10, my - 12) + "px";
+          tooltip.style.display = "block";
+        },
+        onSelect(lang) {
+          showSelected(lang);
+        },
+      });
+
+      map.setData(countries, catalog.languages);
+
+      function updateCount(list) {
+        visibleCount.innerHTML = `Showing <strong>${list.length.toLocaleString()}</strong> geolocated languages`;
+      }
+
+      function showSelected(lang) {
+        selCard.style.display = "flex";
+        document.getElementById("sel-name").textContent = lang.name;
+        const b = document.getElementById("sel-badge");
+        b.className = "badge " + (lang.tier === "uam_curated" ? "badge-uam" : "badge-phoible");
+        b.textContent = lang.tier === "uam_curated" ? "UAM Curated" : lang.sourceDb;
+        document.getElementById("sel-meta").innerHTML =
+          `Glottocode: ${
+            lang.glottocode
+              ? `<a href="https://glottolog.org/resource/languoid/id/${encodeURIComponent(lang.glottocode)}" target="_blank" rel="noopener"><code>${lang.glottocode}</code> ↗</a>`
+              : "<code>—</code>"
+          } · ISO: <code>${lang.iso6393 || "—"}</code> · ` +
+          `Family: ${lang.family} · Region: ${lang.macroarea} · ${lang.consonants}C / ${lang.vowels}V`;
+        const gBtn = document.getElementById("sel-open-glotto");
+        if (lang.glottocode) {
+          gBtn.href = `https://glottolog.org/resource/languoid/id/${encodeURIComponent(lang.glottocode)}`;
+          gBtn.style.display = "inline-flex";
+        } else {
+          gBtn.style.display = "none";
+        }
+        document.getElementById("sel-open-calc").href = `calculator.html?lang=${encodeURIComponent(lang.id)}`;
+      }
+
+      // Populate Family selector
+      const famSel = document.getElementById("map-family");
+      catalog.families.forEach((f) => {
+        const opt = document.createElement("option");
+        opt.value = f;
+        opt.textContent = f;
+        famSel.appendChild(opt);
+      });
+
+      // Regional concentration bars
+      const counts = {};
+      map.allLanguages.forEach((l) => {
+        const area = l.macroarea || "Unknown";
+        counts[area] = (counts[area] || 0) + 1;
+      });
+      const total = map.allLanguages.length;
+      const orderedAreas = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      const barsEl = document.getElementById("region-bars");
+
+      function renderRegionBars() {
+        const cur = map.opts.region;
+        let html = `<div class="region-row ${cur === "" ? "active" : ""}" data-region="">
+          <span><strong>All Regions</strong></span>
+          <span class="mono-cell">${total.toLocaleString()}</span>
+        </div>`;
+        orderedAreas.forEach(([area, cnt]) => {
+          const pct = Math.round((100 * cnt) / total);
+          const col = window.NADMapKit.REGION_COLORS[area] || "#888";
+          html += `<div class="region-row ${cur === area ? "active" : ""}" data-region="${area}">
+            <span><span class="region-dot" style="background:${col};"></span>${area}</span>
+            <span class="mono-cell">${cnt} <span style="color:var(--muted);">(${pct}%)</span></span>
+            <div class="region-bar-track"><div class="region-bar-fill" style="width:${Math.max(4, pct)}%;background:${col};"></div></div>
+          </div>`;
+        });
+        barsEl.innerHTML = html;
+        barsEl.querySelectorAll(".region-row").forEach((row) => {
+          row.addEventListener("click", () => {
+            map.opts.region = row.dataset.region;
+            const list = map.applyFilters();
+            map.focusRegion(map.opts.region);
+            updateCount(list);
+            renderRegionBars();
+          });
+        });
+      }
+
+      renderRegionBars();
+      updateCount(map.filtered);
+
+      // Mode pills
+      document.querySelectorAll(".mode-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".mode-pill").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          map.opts.mode = btn.dataset.mode;
+          map.render();
+        });
+      });
+
+      // Tier & Family selects
+      document.getElementById("map-tier").addEventListener("change", (e) => {
+        map.opts.tier = e.target.value;
+        updateCount(map.applyFilters());
+      });
+      famSel.addEventListener("change", (e) => {
+        map.opts.family = e.target.value;
+        updateCount(map.applyFilters());
+      });
+
+      // Search dropdown with auto-focus on click
+      const searchInp = document.getElementById("map-search");
+      const searchRes = document.getElementById("map-search-results");
+      searchInp.addEventListener("input", () => {
+        const q = searchInp.value.trim().toLowerCase();
+        map.opts.searchQuery = q;
+        const list = map.applyFilters();
+        updateCount(list);
+
+        if (!q) {
+          searchRes.classList.remove("open");
+          return;
+        }
+        const top = list.slice(0, 20);
+        searchRes.innerHTML = top.length
+          ? top
+              .map(
+                (l) => `<div class="dropdown-item" data-id="${l.id}">
+                  <span><strong>${l.name}</strong> <span class="dropdown-meta">${l.macroarea}</span></span>
+                  <span class="dropdown-meta">${l.glottocode || ""}</span>
+                </div>`
+              )
+              .join("")
+          : '<div class="dropdown-item">No geolocated language found.</div>';
+        searchRes.classList.add("open");
+        searchRes.querySelectorAll(".dropdown-item[data-id]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const lang = map.allLanguages.find((x) => x.id === el.dataset.id);
+            searchRes.classList.remove("open");
+            if (lang) {
+              searchInp.value = lang.name;
+              map.opts.searchQuery = "";
+              updateCount(map.applyFilters());
+              map.focusLanguage(lang);
+              showSelected(lang);
+            }
+          });
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".search-wrap")) searchRes.classList.remove("open");
+      });
+
+      // Zoom controls
+      document.getElementById("zoom-in").addEventListener("click", () => map.zoomBy(1.4));
+      document.getElementById("zoom-out").addEventListener("click", () => map.zoomBy(0.7));
+      document.getElementById("zoom-reset").addEventListener("click", () => {
+        map.opts.region = "";
+        map.opts.searchQuery = "";
+        searchInp.value = "";
+        updateCount(map.applyFilters());
+        renderRegionBars();
+        map.resetView();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NAD Atlas: Global Net Auditory Distance (NAD) Phonotactic Calculator and Interactive World Map, grounded in Katarzyna Dziubalska-Kołaczyk's Beats-and-Binding Phonology." />
+  <title>NAD Atlas — Global Net Auditory Distance Calculator &amp; Phonotactic Map</title>
+  <link rel="icon" type="image/png" href="img/nad-logo.png" />
+  <link rel="stylesheet" href="css/styles.css?v=3.6" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner wide">
+      <a class="brand-link" href="index.html">
+        <img class="brand-logo" src="img/nad-logo.png" alt="NAD Logo" />
+        <div>
+          <div class="brand-name">NAD Atlas</div>
+          <div class="brand-tag">Net Auditory Distance · AMU Poznań</div>
+        </div>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="index.html" class="active">Home</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="map.html">World Map</a>
+        <a href="publications.html">Publications</a>
+        <a href="team.html">Team</a>
+        <a href="about.html">About &amp; Citations</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Design 3: Deep Wine & Active Cartographic World Atlas Hero -->
+  <section class="dark-hero-band">
+    <div class="dark-hero-inner">
+      <div>
+        <span class="dark-kicker">Beats-and-Binding Phonology · Global Atlas</span>
+        <h1>Explore Consonant Cluster Preferability Worldwide</h1>
+        <p>
+          <strong>NAD Atlas</strong> brings Katarzyna Dziubalska-Kołaczyk's <strong>Net Auditory Distance (NAD)</strong>
+          framework to <strong>2,186 languages</strong> — pairing an exact Basic &amp; Extended NAD calculator
+          with a live interactive world atlas grounded in PHOIBLE 2.0 and Glottolog.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-cream" href="calculator.html">Open NAD Calculator →</a>
+          <a class="btn-ghost-light" href="map.html">Full Map &amp; Region Filters</a>
+        </div>
+      </div>
+
+      <!-- Active, Zoomable Cartographic Map (Option A — 176 Country Borders) -->
+      <div class="atlas-showcase-card">
+        <div class="hero-map-viewport">
+          <canvas id="hero-mini-map"></canvas>
+          <div class="map-zoom-controls">
+            <button type="button" class="map-zoom-btn" id="hero-zoom-in" title="Zoom in">+</button>
+            <button type="button" class="map-zoom-btn" id="hero-zoom-out" title="Zoom out">−</button>
+            <button type="button" class="map-zoom-btn" id="hero-zoom-reset" title="Reset view" style="font-size:0.75rem;">⟳</button>
+          </div>
+          <div id="hero-map-tooltip" class="map-tooltip"></div>
+
+          <div id="hero-map-selected" class="hero-map-selected">
+            <div>
+              <strong id="hsel-name" style="color:var(--burgundy-dark);font-family:var(--font-serif);font-size:0.96rem;"></strong>
+              <span id="hsel-badge" class="badge" style="margin-left:6px;"></span>
+              <div id="hsel-meta" style="color:var(--muted);font-size:0.78rem;margin-top:2px;"></div>
+            </div>
+            <div class="hero-sel-actions">
+              <a id="hsel-glotto" class="btn btn-sm" href="#" target="_blank" rel="noopener">Glottolog ↗</a>
+              <a id="hsel-calc" class="btn btn-sm btn-primary" href="calculator.html">Open in Calculator →</a>
+              <button type="button" id="hsel-close" class="hero-sel-close" title="Close">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="atlas-cap">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <span><span style="display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:#660b3b;border:1px solid #fff;margin-right:5px;vertical-align:-1px;"></span><strong>UAM Curated (11)</strong></span>
+            <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#660b3b;margin-right:4px;vertical-align:-1px;"></span>Africa</span>
+            <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#36384c;margin-right:4px;vertical-align:-1px;"></span>Eurasia</span>
+            <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#a65d37;margin-right:4px;vertical-align:-1px;"></span>Australia</span>
+            <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#45753d;margin-right:4px;vertical-align:-1px;"></span>S. America</span>
+            <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#8c4e73;margin-right:4px;vertical-align:-1px;"></span>Papunesia</span>
+            <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#856a3e;margin-right:4px;vertical-align:-1px;"></span>N. America</span>
+          </div>
+          <a href="map.html">Full World Map →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Overlapping 4-Metric Ribbon -->
+  <div class="stat-ribbon">
+    <div class="stat-ribbon-inner">
+      <div><div class="sr-val">2,186</div><div class="sr-lbl">Languages in catalog</div></div>
+      <div><div class="sr-val">2,181</div><div class="sr-lbl">Mapped with coordinates</div></div>
+      <div><div class="sr-val">11</div><div class="sr-lbl">UAM Curated profiles</div></div>
+      <div><div class="sr-val">100%</div><div class="sr-lbl">Parity with AMU NAD v1</div></div>
+    </div>
+  </div>
+
+  <!-- Compact, Named Home Sections -->
+  <main class="page-shell">
+    <!-- SECTION 01: OVERVIEW -->
+    <section class="section" id="what-is-nad">
+      <div class="section-header">
+        <span class="section-name-tag">01 · Overview</span>
+        <h2>What Is Net Auditory Distance (NAD)?</h2>
+      </div>
+      <div class="nad-explainer-box" style="margin-bottom:0;">
+        <p>
+          In Natural Phonology and <strong>Beats-and-Binding (B&amp;B) Phonology</strong> (Dziubalska-Kołaczyk 2002, 2009, 2014, 2019),
+          the universally optimal sequence is an alternating <strong>CV</strong> structure (a consonant bound to a vowel beat).
+          Whenever two or three consonants occur together in a <strong>consonant cluster</strong>, adjacent segments must maintain
+          sufficient perceptual contrast — measured by <strong>Net Auditory Distance (NAD)</strong> across <em>Manner of Articulation (MOA)</em>,
+          <em>Place of Articulation (POA)</em>, and the <em>Sonorant/Obstruent (S/O)</em> distinction.
+        </p>
+        <p>
+          Without assuming syllable trees, NAD compares internal consonant distances against boundary distances to the neighboring vowel
+          in <strong>word-initial</strong> (<code>CCV</code>, <code>CCCV</code>), <strong>word-medial</strong> (<code>VCCV</code>, <code>VCCCV</code>),
+          and <strong>word-final</strong> (<code>VCC</code>, <code>VCCC</code>) positions, classifying every cluster as
+          <strong>preferred (unmarked)</strong> or <strong>dispreferred (marked)</strong> and ranking it on a scalar preferability continuum.
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 02: RESEARCH APPLICATIONS -->
+    <section class="section" id="research-applications">
+      <div class="section-header">
+        <span class="section-name-tag">02 · Research Applications</span>
+        <h2>What Is NAD Used For?</h2>
+        <p>Over 15 years of empirical research have tested NAD across six core areas of linguistics:</p>
+      </div>
+
+      <div class="pillars-grid">
+        <article class="pillar-card">
+          <div class="pillar-num">01</div>
+          <h3>Cross-Linguistic Typology &amp; Written Corpora</h3>
+          <p>
+            Testing whether preferred clusters are more frequent (by type and token) than dispreferred clusters and comparing
+            phonotactic structure across Slavic, Germanic, Romance, Kartvelian, Turkic, and 2,186 world languages.
+          </p>
+          <div class="pillar-example">
+            <strong>Key hypothesis:</strong> Preferred clusters are more frequent and typologically widespread than dispreferred ones (Dziubalska-Kołaczyk 2014, 2015).
+          </div>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-num">02</div>
+          <h3>Morphonotactics (Morphology × Phonology)</h3>
+          <p>
+            Quantifying why morphonotactic clusters formed across morpheme boundaries (affixation, vowel deletion) are systematically
+            <strong>more marked</strong> than lexical clusters, yet act as salient cues to morphological complexity.
+          </p>
+          <div class="pillar-example">
+            <strong>Empirical finding:</strong> Longer and morphonotactic clusters score lower on NAD preferability, yet resist reduction because they signal grammatical boundaries (Kononenko-Szoszkiewicz 2023; Dressler et al. 2021).
+          </div>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-num">03</div>
+          <h3>First &amp; Second Language Acquisition (L1 / L2)</h3>
+          <p>
+            Predicting the order of consonant cluster emergence, full mastery, and repair processes (reduction, epenthesis,
+            metathesis) in typically developing children, children with SLI, and L2 learners.
+          </p>
+          <div class="pillar-example">
+            <strong>Empirical focus:</strong> Preferred clusters emerge earlier, while morphonotactic function can accelerate mastery of marked clusters (Zydorowicz 2019; Kelić &amp; Dressler 2019).
+          </div>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-num">04</div>
+          <h3>Psycholinguistics &amp; Lexical Access</h3>
+          <p>
+            Testing speakers' sensitivity to cluster well-formedness during real-time word recognition: in visual and auditory
+            lexical decision tasks, medial cluster NAD modulates whole-word vs. decomposed access in compounds.
+          </p>
+          <div class="pillar-example">
+            <strong>Experimental evidence:</strong> Dispreferred medial clusters cue morphological boundaries (Lijewska et al. 2016, 2022; Baumann &amp; Kaźmierski 2018).
+          </div>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-num">05</div>
+          <h3>Spontaneous Speech &amp; Diachronic Change</h3>
+          <p>
+            Modeling which consonant clusters survive intact and which undergo therapeutic simplification in fast adult speech
+            and across centuries of historical sound change.
+          </p>
+          <div class="pillar-example">
+            <strong>Historical studies:</strong> Diachronic evolution of Middle English, Dutch, Afrikaans, German, and Polish clusters (Baumann et al. 2015–2018; Dziubalska-Kołaczyk 2019).
+          </div>
+        </article>
+
+        <article class="pillar-card">
+          <div class="pillar-num">06</div>
+          <h3>Computational &amp; Weighted Phonotactics</h3>
+          <p>
+            Providing exact Basic (5×5) and Extended (17×9, vowel-specific) MOA, POA, and S/O distances as interpretable features
+            for regression and machine-learning models of cluster frequency.
+          </p>
+          <div class="pillar-example">
+            <strong>Recent advances:</strong> Weighted phonetic distances and gradient phonotactics (Orzechowska &amp; Dziubalska-Kołaczyk 2022, 2023; Orzechowska et al. 2025).
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 03: DOCUMENTATION & CITATIONS -->
+    <section class="section" id="documentation">
+      <span class="section-name-tag">03 · Documentation &amp; Citations</span>
+      <div class="cta-banner" style="margin-top:6px;">
+        <div>
+          <h3>Origins, Exact NAD Formulas, AccStack Protocol &amp; Citations</h3>
+          <p>
+            Read the exact Dziubalska-Kołaczyk NAD equations, credits to the original AMU Calculator (v1) authors,
+            the AccStack-inspired PHOIBLE 2.0 provenance standard, and ready-to-use citations.
+          </p>
+        </div>
+        <a class="btn btn-primary" href="about.html">About, Credits &amp; Citations →</a>
+      </div>
+    </section>
+
+    <!-- SECTION 04: CONTACT US (Ready for MS Forms / Outlook Form Link) -->
+    <section class="section" id="contact-us">
+      <span class="section-name-tag">04 · Contact Us</span>
+      <div class="contact-card" style="margin-top:6px;">
+        <div>
+          <h3>Contact Us &amp; Contribute a Language</h3>
+          <p>
+            Have questions about NAD Atlas, want to report a phonological correction, or submit a curated language table
+            for inclusion in the UAM reference collection? Reach out via our Microsoft Outlook / Forms submission form or by email.
+          </p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <!-- Replace the href below with your exact Microsoft Forms / Outlook Form URL when ready -->
+          <a id="contact-ms-form" class="btn btn-primary" href="https://forms.office.com/" target="_blank" rel="noopener">
+            Open Contact Form (MS Outlook / Forms) ↗
+          </a>
+          <a class="btn" href="mailto:alokon1@amu.edu.pl">Email: alokon1@amu.edu.pl</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>NAD Atlas</strong> · Developed by <a href="https://akszoszk.github.io/" target="_blank" rel="noopener"><strong>akszoszk</strong></a> (<a href="https://www.researchgate.net/profile/Alona-Kononenko-Szoszkiewicz" target="_blank" rel="noopener">Alona Kononenko-Szoszkiewicz</a>) · AMU Poznań</div>
+      <div><a href="about.html">Credits &amp; Citations</a> · <a href="https://phoible.org/" target="_blank" rel="noopener">PHOIBLE 2.0</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>) · <a href="https://glottolog.org/" target="_blank" rel="noopener">Glottolog</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</div>
+    </div>
+  </footer>
+
+  <script src="js/map-renderer.js?v=3.5"></script>
+  <script>
+    (async function () {
+      const { countries, catalog } = await window.NADMapKit.ensureCatalogAndLand();
+      const canvas = document.getElementById("hero-mini-map");
+      const tooltip = document.getElementById("hero-map-tooltip");
+      const selBox = document.getElementById("hero-map-selected");
+      if (!canvas || !catalog) return;
+
+      const heroMap = new window.NADMapKit.NADWorldMap(canvas, {
+        interactive: true,
+        theme: "cartographic",
+        onHover(lang, mx, my) {
+          if (!lang) { tooltip.style.display = "none"; return; }
+          tooltip.innerHTML =
+            `<strong>${lang.name}</strong><br>` +
+            `${lang.family} · ${lang.macroarea}<br>` +
+            `Glottocode: ${lang.glottocode || "—"} · ${lang.consonants}C / ${lang.vowels}V<br>` +
+            `<span style="color:#e3bab3;">Click dot for Glottolog &amp; Calculator</span>`;
+          tooltip.style.left = Math.min(mx + 14, canvas.clientWidth - 230) + "px";
+          tooltip.style.top = Math.max(10, my - 12) + "px";
+          tooltip.style.display = "block";
+        },
+        onSelect(lang) {
+          document.getElementById("hsel-name").textContent = lang.name;
+          const b = document.getElementById("hsel-badge");
+          b.className = "badge " + (lang.tier === "uam_curated" ? "badge-uam" : "badge-phoible");
+          b.textContent = lang.tier === "uam_curated" ? "UAM Curated" : lang.sourceDb;
+          document.getElementById("hsel-meta").textContent =
+            `${lang.family} · ${lang.macroarea} · Glottocode: ${lang.glottocode || "—"} · ${lang.consonants}C / ${lang.vowels}V`;
+
+          const glottoLink = document.getElementById("hsel-glotto");
+          if (lang.glottocode) {
+            glottoLink.href = `https://glottolog.org/resource/languoid/id/${encodeURIComponent(lang.glottocode)}`;
+            glottoLink.style.display = "inline-flex";
+          } else {
+            glottoLink.style.display = "none";
+          }
+          document.getElementById("hsel-calc").href = `calculator.html?lang=${encodeURIComponent(lang.id)}`;
+          selBox.classList.add("open");
+        },
+      });
+
+      heroMap.setData(countries, catalog.languages);
+
+      document.getElementById("hero-zoom-in").addEventListener("click", () => heroMap.zoomBy(1.4));
+      document.getElementById("hero-zoom-out").addEventListener("click", () => heroMap.zoomBy(0.7));
+      document.getElementById("hero-zoom-reset").addEventListener("click", () => {
+        heroMap.opts.selectedId = null;
+        selBox.classList.remove("open");
+        heroMap.resetView();
+      });
+      document.getElementById("hsel-close").addEventListener("click", () => {
+        heroMap.opts.selectedId = null;
+        selBox.classList.remove("open");
+        heroMap.render();
+      });
+    })();
+  </script>
+</body>
+</html>
